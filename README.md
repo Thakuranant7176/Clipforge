@@ -1,20 +1,20 @@
 # ClipForge
 
-[0.12.0 editorial tools, verification and pending installation](CHECKLIST/41_EDITORIAL.md)
+**Version 1 · `v1.00.0` · In active development**
 
-[0.11 queue and selection](CHECKLIST/38_QUEUE_AND_SELECTION.md) · **Settings → Models → Choose by source** uses 9B for live streams and the first pass, then 35B for recorded review on qualified Macs. Shorts aim for 30–40 seconds, including punchlines as short as 10 seconds and exceptional endings up to 70 seconds. Drag waiting items in **Activity → Source queue**. Connection failures retry for up to eight minutes. Other recoverable errors get two retries before the queue moves on.
+I vibe-coded ClipForge with OpenAI Codex to turn long videos and live streams into clips on my Mac. This is my first version, and I’m still refining how it picks highlights, frames each shot and times captions.
 
-> **Development notice**
->
-> ClipForge is a personal, Codex-assisted vibe-coding project. It is still in active development and is not presented as a finished commercial product. Expect unfinished features, changing workflows, and platform-specific limitations while the architecture evolves.
+ClipForge runs locally on Apple Silicon Macs. Review the moments it finds and export captioned MP4s in portrait, landscape or square formats.
 
-ClipForge is a local video editor for Apple Silicon Macs. Find moments in recorded videos and live streams, check the selection, and export captioned portrait, landscape or square MP4s.
+## Getting started
 
 Open **ClipForge.app** from Applications. Pick a local model, paste a link or choose a video, then click **Find clips**. Finished MP4s appear in **My clips**. Use **Show in Finder** for a specific clip. Automatic local export is enabled by default. No content is posted automatically.
 
-Version 0.11.0 is a private Apple Silicon build with a bundled runtime. First use of each model requires a download. With the required models installed, local videos can be processed offline. No Terminal services are required. This build has an ad hoc signature and has not been notarized for public distribution.
+The private macOS build includes a bundled runtime. First use of each model requires a download. With the required models installed, local videos can be processed offline. No Terminal services are required. This build has an ad hoc signature and has not been notarized for public distribution.
 
 Choose **Short clips** for your usual exports or **Highlights** for continuous 16:9 passages of about 1–15 minutes. Recordings are analyzed in two passes, with selection after the full timeline is available. Each supported recorded link uses one temporary local copy per job. ClipForge verifies all selected exports before removing that copy. See [recording storage and recovery](CHECKLIST/40_RECORDING_CACHE.md). Live sessions use two-minute windows and wait for context. See the [output and editing guide](MAC_SETUP.md#choose-an-output) and [verification checklist](CHECKLIST/37_FULL_VIDEO.md).
+
+**Settings → Models → Choose by source** uses 9B for live streams and the first pass, then 35B for recorded review on qualified Macs. Shorts aim for 30–40 seconds, including punchlines as short as 10 seconds and exceptional endings up to 70 seconds. Drag waiting items in **Activity → Source queue**. Connection failures retry for up to eight minutes. Other recoverable errors get two retries before the queue moves on.
 
 Choose **By source** for automatic processing. **Fast** uses lighter models and 720p output. **Maximum Quality** adds visual and editing checks on supported hardware. For a batch, choose **Queue for later** for each recording. Use **Check links** before **Start queue**. Links requiring verification stay under **Needs access** while other recordings continue. Keep the Mac powered and open. Check **Activity** for results, rejected moments and any model changes.
 
@@ -34,6 +34,10 @@ Start with **Auto detect** or choose a type under **Create → Options → Conte
 
 Use **My clips → Edit → Crop and framing** to adjust individual shots. Check the preview before posting, especially when several people speak at once or a face is obscured.
 
+## Project guides
+
+- [Editorial tools and verification](CHECKLIST/41_EDITORIAL.md)
+- [Queue and clip selection](CHECKLIST/38_QUEUE_AND_SELECTION.md)
 - [Studio checklist and verification](CHECKLIST/36_STUDIO.md)
 - [Framing checklist and validation](CHECKLIST/35_CONTENT_FRAMING.md)
 - [Background clipping and restricted links](MAC_SETUP.md#if-a-link-asks-for-verification)
