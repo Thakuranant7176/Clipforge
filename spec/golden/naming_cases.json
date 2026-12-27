@@ -1,0 +1,21 @@
+{
+  "folders": {
+    "Kai Cenat": "KaiCenat",
+    "xQc": "xQc",
+    "IShowSpeed": "IShowSpeed",
+    "a/b:c": "abc",
+    "CON": "_CON"
+  },
+  "filenames": [
+    {
+      "args": [
+        "Kai Cenat",
+        "GTA6",
+        "Funny Reaction",
+        "2026-11-17",
+        1
+      ],
+      "expected": "kai-cenat_gta6_funny-reaction_2026-11-17_001.mp4"
+    }
+  ]
+}

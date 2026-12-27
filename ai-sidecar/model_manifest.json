@@ -1,0 +1,265 @@
+{
+  "Qwen3.5-4B-4bit": {
+    "files": {
+      "chat_template.jinja": [
+        7756,
+        "a585dec894e63da457d9440ec6aa7caa16d20860"
+      ],
+      "config.json": [
+        3366,
+        "cb3e1a878a5c4a0505e0c9967da45820b2ca6bd3"
+      ],
+      "model.safetensors": [
+        3034300695,
+        "5fb9acd0246866381cf8c5c354c6db1019f6498eec4ccb4f5edcc71ffeacb2db"
+      ],
+      "model.safetensors.index.json": [
+        101944,
+        "40196ba58595ef9b3fad25a8a6daf3288b953c19"
+      ],
+      "preprocessor_config.json": [
+        390,
+        "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+      ],
+      "processor_config.json": [
+        1300,
+        "7ad6acdf4203f22b7b990e36ccc3a1fe38563d5e"
+      ],
+      "tokenizer.json": [
+        19989343,
+        "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+      ],
+      "tokenizer_config.json": [
+        1139,
+        "a068e2468cff426a9b105006e74e044030a6faf4"
+      ],
+      "video_preprocessor_config.json": [
+        385,
+        "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+      ],
+      "vocab.json": [
+        6722759,
+        "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+      ]
+    },
+    "revision": "0e7ffd5c629ef7719d4cbc04069232580bfa9d9c"
+  },
+  "Qwen3.5-9B-4bit": {
+    "files": {
+      "chat_template.jinja": [
+        7756,
+        "a585dec894e63da457d9440ec6aa7caa16d20860"
+      ],
+      "config.json": [
+        3331,
+        "0435ae3f4b3c8b907f7359a2f8f7150d316f3435"
+      ],
+      "model-00001-of-00002.safetensors": [
+        5349771222,
+        "a68b87558c6ef43f74c2bd63ce7e9092ceddc3101f3def0030774bae5f42aadd"
+      ],
+      "model-00002-of-00002.safetensors": [
+        600449850,
+        "b0a770bf8469c7f3f18756a0e0283f1c1174344a83e059a4e483f6af4907352d"
+      ],
+      "model.safetensors.index.json": [
+        123592,
+        "d366fa524ccd8f4ed93a67c7857597dc56172b92"
+      ],
+      "preprocessor_config.json": [
+        390,
+        "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+      ],
+      "processor_config.json": [
+        1300,
+        "7ad6acdf4203f22b7b990e36ccc3a1fe38563d5e"
+      ],
+      "tokenizer.json": [
+        19989343,
+        "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+      ],
+      "tokenizer_config.json": [
+        1139,
+        "a068e2468cff426a9b105006e74e044030a6faf4"
+      ],
+      "video_preprocessor_config.json": [
+        385,
+        "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+      ],
+      "vocab.json": [
+        6722759,
+        "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+      ]
+    },
+    "revision": "8b2b98c00a6b4d291155e4890773ca8f769aee53"
+  },
+  "whisper-small-mlx": {
+    "files": {
+      "config.json": [
+        266,
+        "df4c65c442a30e50034ee63422b31bde60c3d407"
+      ],
+      "weights.npz": [
+        481307592,
+        "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5"
+      ]
+    },
+    "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e"
+  },
+  "whisper-large-v3-turbo": {
+    "repo": "mlx-community/whisper-large-v3-turbo",
+    "revision": "a4aaeec0636e6fef84abdcbe3544cb2bf7e9f6fb",
+    "files": {
+      "config.json": [
+        268,
+        "6ac9a52a28f70a2e5681c250a470eca6e9c8cc3e"
+      ],
+      "weights.safetensors": [
+        1613977612,
+        "951ed3fc1203e6a62467abb2144a96ce7eafca8fa77e3704fdb8635ff3e7f8a6"
+      ]
+    }
+  },
+  "Qwen3-VL-8B-Instruct-4bit": {
+    "repo": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+    "revision": "defcdea7cc7a4b0858fea563cbbce171d328e457",
+    "files": {
+      "added_tokens.json": [
+        707,
+        "b54f9135e44c1e81047e8d05cb027af8bc039eed"
+      ],
+      "chat_template.jinja": [
+        5292,
+        "124386803f142761528f710e77ae483f5f8c4fc4"
+      ],
+      "chat_template.json": [
+        5499,
+        "1081bacf1af7c7c6de4a585ce02cd0fd34e382da"
+      ],
+      "config.json": [
+        7140,
+        "58c3644a49cfca24347064001e5de92b7129a579"
+      ],
+      "generation_config.json": [
+        269,
+        "e116347d7ef42621c7a5957f82c015c38d939c1f"
+      ],
+      "merges.txt": [
+        1671853,
+        "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+      ],
+      "model-00001-of-00002.safetensors": [
+        5353972197,
+        "7c637158b2203e321d83596d3661f33b7b98a72beddfaaaa0eddc512acbdd1fb"
+      ],
+      "model-00002-of-00002.safetensors": [
+        406693049,
+        "77190cd1dcf244522869bf923558340112b26d7db2ef3692f88407dd9b33c25d"
+      ],
+      "model.safetensors.index.json": [
+        67759,
+        "5857ec62530eb589b1876034dd5386f1d98131a6"
+      ],
+      "preprocessor_config.json": [
+        782,
+        "2fa6553554f69b4e3a6b742a75264ff9dff90ad0"
+      ],
+      "special_tokens_map.json": [
+        613,
+        "ac23c0aaa2434523c494330aeb79c58395378103"
+      ],
+      "tokenizer.json": [
+        11422654,
+        "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      ],
+      "tokenizer_config.json": [
+        5445,
+        "fec7f182135c384a08ea2fc9635566ca79c45afc"
+      ],
+      "video_preprocessor_config.json": [
+        817,
+        "e32b1d90356f74457edbfca27aa1e121dab7cdc7"
+      ],
+      "vocab.json": [
+        2776833,
+        "4783fe10ac3adce15ac8f358ef5462739852c569"
+      ]
+    }
+  },
+  "panns_Cnn6": {
+    "repo": "nicofarr/panns_Cnn6",
+    "revision": "3ce28ef0b057c37d42945c5c0e6bc776c40a15a8",
+    "files": {
+      "model.safetensors": [
+        23695340,
+        "c55ec40fe251b32981b148429d50ea9e3837936aecee9294515b9da6665ba446"
+      ]
+    }
+  },
+  "Qwen3.6-35B-A3B-4bit": {
+    "repo": "mlx-community/Qwen3.6-35B-A3B-4bit",
+    "revision": "38740b847e4cb78f352aba30aa41c76e08e6eb46",
+    "files": {
+      "chat_template.jinja": [
+        7764,
+        "a8755d827c0a7b614c246c4060dfd58ab352a8ff"
+      ],
+      "config.json": [
+        23591,
+        "e3a2334ebf2df216742ef3ed4b784417bfffe6fc"
+      ],
+      "configuration.json": [
+        58,
+        "d24dba949ee1fe70cc810e4c4709a0bddf4e06ba"
+      ],
+      "generation_config.json": [
+        202,
+        "023756cfadf88e5bf69eefeee3e172f38c448d64"
+      ],
+      "model-00001-of-00004.safetensors": [
+        5288196018,
+        "09f3e6ecb0b7af6e6a38bc8169a134c821b0924c2679b2bb8f4426ad38d032b8"
+      ],
+      "model-00002-of-00004.safetensors": [
+        5368472749,
+        "31dcdb1c49eebdb1505bd14e3cb33f9cf900bd2546b638f2464694ae763a033f"
+      ],
+      "model-00003-of-00004.safetensors": [
+        5368324139,
+        "3e66de06a1f03dade16a612a368cfce4a4c9caa4efd7d28185454384082cec03"
+      ],
+      "model-00004-of-00004.safetensors": [
+        4377211365,
+        "a5d0cf03519c26f8b506df6b0ba60526e5c08c8cea22d0c21ce92950e58a5422"
+      ],
+      "model.safetensors.index.json": [
+        215755,
+        "f714d295484e01790bad8b40c2ce49323d7d2598"
+      ],
+      "preprocessor_config.json": [
+        390,
+        "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+      ],
+      "processor_config.json": [
+        1312,
+        "a3be3e79470d0a5befe0ba5247dfad8717d84529"
+      ],
+      "tokenizer.json": [
+        19989343,
+        "87a7830d63fcf43bf241c3c5242e96e62dd3fdc29224ca26fed8ea333db72de4"
+      ],
+      "tokenizer_config.json": [
+        1139,
+        "a068e2468cff426a9b105006e74e044030a6faf4"
+      ],
+      "video_preprocessor_config.json": [
+        385,
+        "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+      ],
+      "vocab.json": [
+        6722759,
+        "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+      ]
+    }
+  }
+}

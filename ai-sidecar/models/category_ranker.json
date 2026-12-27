@@ -1,0 +1,178 @@
+{
+  "centers": {
+    "gaming": 0.350114776,
+    "general": 0.088293359,
+    "podcast": 0.126275482,
+    "standup": -0.142453563
+  },
+  "dataset_sha256": "e53c630418934eb3c00f6c23e82a5c07f173103efb7b06b2d08fdf43f6dfdbd1",
+  "examples": {
+    "gaming": [
+      [
+        "stakes",
+        "reversal",
+        "proof"
+      ],
+      [
+        "stakes",
+        "skill",
+        "consequence"
+      ]
+    ],
+    "general": [
+      [
+        "oddity",
+        "insight",
+        "proof"
+      ],
+      [
+        "direct",
+        "reveal",
+        "consequence"
+      ]
+    ],
+    "podcast": [
+      [
+        "direct",
+        "insight",
+        "consequence"
+      ],
+      [
+        "question",
+        "reversal",
+        "reaction"
+      ]
+    ],
+    "standup": [
+      [
+        "stakes",
+        "punchline",
+        "consequence"
+      ],
+      [
+        "question",
+        "reversal",
+        "answer"
+      ]
+    ]
+  },
+  "test_sources": 4,
+  "train_pairs": 24,
+  "train_sources": 12,
+  "validation": {
+    "gaming": {
+      "correct": 2,
+      "pairs": 2,
+      "passed": true
+    },
+    "general": {
+      "correct": 2,
+      "pairs": 2,
+      "passed": true
+    },
+    "podcast": {
+      "correct": 2,
+      "pairs": 2,
+      "passed": true
+    },
+    "standup": {
+      "correct": 2,
+      "pairs": 2,
+      "passed": true
+    }
+  },
+  "version": "story-pairs-1",
+  "weights": {
+    "ending=answer": 0.295723653,
+    "ending=consequence": 0.523613099,
+    "ending=echo": -0.546606787,
+    "ending=open": -0.659940691,
+    "ending=proof": 0.4628217,
+    "ending=reaction": -0.075610973,
+    "gaming/ending=consequence": 0.199482005,
+    "gaming/ending=echo": -0.085816348,
+    "gaming/ending=open": -0.114925489,
+    "gaming/ending=proof": 0.158795157,
+    "gaming/ending=reaction": -0.157535325,
+    "gaming/opening=dependent": -0.157535325,
+    "gaming/opening=direct": -0.085816348,
+    "gaming/opening=idle": -0.147791408,
+    "gaming/opening=oddity": 0.147791408,
+    "gaming/opening=stakes": 0.243351673,
+    "gaming/pacing=build": 0.10601226,
+    "gaming/pacing=drags": -0.147791408,
+    "gaming/pacing=tight": 0.041779148,
+    "gaming/turn=reversal": 0.166448553,
+    "gaming/turn=routine": -0.118849799,
+    "gaming/turn=skill": -0.047598754,
+    "general/ending=answer": 0.087524497,
+    "general/ending=consequence": 0.027525317,
+    "general/ending=echo": -0.155111499,
+    "general/ending=open": -0.153808564,
+    "general/ending=proof": 0.232478631,
+    "general/ending=reaction": -0.038608382,
+    "general/opening=dependent": -0.126132879,
+    "general/opening=direct": 0.0,
+    "general/opening=idle": -0.064563626,
+    "general/opening=oddity": 0.087524497,
+    "general/opening=question": 0.064563626,
+    "general/opening=stakes": 0.038608382,
+    "general/pacing=build": 0.153808564,
+    "general/pacing=drags": -0.092088944,
+    "general/pacing=tight": -0.06171962,
+    "general/turn=insight": 0.0,
+    "general/turn=reveal": 0.159675946,
+    "general/turn=reversal": 0.038608382,
+    "general/turn=routine": -0.198284328,
+    "opening=dependent": -0.730312896,
+    "opening=direct": 0.232703729,
+    "opening=idle": -0.434610261,
+    "opening=oddity": 0.315305817,
+    "opening=question": 0.334953557,
+    "opening=stakes": 0.281960055,
+    "pacing=build": 0.312087401,
+    "pacing=drags": -0.4145237,
+    "pacing=tight": 0.1024363,
+    "podcast/ending=answer": 0.087613849,
+    "podcast/ending=consequence": 0.162164556,
+    "podcast/ending=echo": -0.159161761,
+    "podcast/ending=open": -0.256765418,
+    "podcast/ending=proof": 0.071547912,
+    "podcast/ending=reaction": 0.094600862,
+    "podcast/opening=dependent": -0.166148774,
+    "podcast/opening=direct": 0.172954273,
+    "podcast/opening=idle": -0.152461607,
+    "podcast/opening=oddity": 0.054058041,
+    "podcast/opening=question": 0.091598067,
+    "podcast/pacing=build": -0.108106515,
+    "podcast/pacing=drags": -0.054058041,
+    "podcast/pacing=tight": 0.162164556,
+    "podcast/turn=insight": 0.14167189,
+    "podcast/turn=punchline": 0.098403566,
+    "podcast/turn=reversal": 0.0,
+    "podcast/turn=routine": -0.240075456,
+    "standup/ending=answer": 0.120585308,
+    "standup/ending=consequence": 0.13444122,
+    "standup/ending=echo": -0.14651718,
+    "standup/ending=open": -0.13444122,
+    "standup/ending=reaction": 0.025931872,
+    "standup/opening=dependent": -0.280495919,
+    "standup/opening=direct": 0.145565804,
+    "standup/opening=idle": -0.06979362,
+    "standup/opening=oddity": 0.025931872,
+    "standup/opening=question": 0.178791864,
+    "standup/opening=stakes": 0.0,
+    "standup/pacing=build": 0.160373092,
+    "standup/pacing=drags": -0.120585308,
+    "standup/pacing=tight": -0.039787784,
+    "standup/turn=punchline": 0.075772183,
+    "standup/turn=reversal": 0.076723559,
+    "standup/turn=routine": -0.152495742,
+    "turn=insight": 0.14167189,
+    "turn=punchline": 0.174175749,
+    "turn=reveal": 0.159675946,
+    "turn=reversal": 0.281780495,
+    "turn=routine": -0.709705325,
+    "turn=skill": -0.047598754
+  }
+}

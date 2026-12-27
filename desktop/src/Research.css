@@ -1,0 +1,26 @@
+.studio .research {display:grid; gap:18px}
+.studio .research .networks {display:grid; gap:16px; min-width:0}
+.studio .research .networks h3 {margin:0}
+.studio .research p {max-width:78ch; color:var(--muted);line-height:1.55}
+.studio .research .watch-form {display:grid;gap:10px}
+.studio .research .watch-form input:not([type=checkbox]) {flex:1;min-width:160px}
+.studio .research .watch-form label {font-size:14px;line-height:1.55}
+.studio .research :is(.research-feed,.research-channel) {border-top:1px solid var(--border);padding-top:16px}
+.studio .research-feed>div {display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.studio .research-feed span {border-radius:6px;background:var(--inset);padding:6px 10px;font-size:13px;overflow-wrap:anywhere}
+.studio .research-channel details {margin-top:12px}
+.studio .research-video {padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.studio .overnight-report {margin:20px 0}
+.studio .overnight-report dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:18px}
+.overnight-report dt,.overnight-report small,.group-post details small {font-size:13px;color:var(--muted)}
+.overnight-report dd {margin:4px 0;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.studio .group-post {max-height:86vh;overflow-y:auto}
+.studio .group-post details {border-top:1px solid var(--border);padding:12px 0;overflow-wrap:anywhere}
+.studio .group-post details input {width:100%;padding:10px;border-radius:6px;margin:10px 0}
+.studio .group-post details .text-button {display:block;text-align:left;line-height:1.4;height:auto}
+.studio .research .network-line>select {width:auto;min-width:160px;max-width:100%}
+.studio .research .watch-form label {display:flex;align-items:baseline;gap:10px}
+.studio .research .watch-form input[type=checkbox] {flex:none;align-self:flex-start;min-height:0;margin:2px 0;width:16px;height:16px}
+.studio .group-post details section {margin-top:14px}
+.studio .group-post details section+section {border-top:1px solid var(--border);padding-top:14px}
+.studio .group-post details small {display:block;line-height:1.5}

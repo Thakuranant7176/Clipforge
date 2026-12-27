@@ -1,0 +1,86 @@
+.studio .social-hub {padding-bottom:32px}
+.studio .social-hub :is(.networks,.deliveries) {padding:24px 26px}
+.studio .network-line,.studio .network-actions {display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.studio .network-line {justify-content:space-between}
+.studio .network-title {min-width:160px;flex:1;overflow-wrap:anywhere}
+.studio .network-title strong {font-size:16px}
+.studio :is(.social-hub,.destination-picker) small {display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.studio .social-hub :is(h3,p) {margin:0}
+.studio .social-hub p,.studio .destination-picker p {font-size:14px}
+.studio .network-icon {width:38px;height:38px;flex-shrink:0;border-radius:11px;display:grid;place-items:center}
+.studio .network-icon.youtube {background:#422633;color:#ff7989}
+.studio .network-icon.twitch {background:#332954;color:#bb9cff}
+.studio .network-icon.instagram {background:#432643;color:#ff93c5}
+.studio .saved-account,.studio .add-network,.studio .delivery+.delivery {margin-top:20px;padding-top:20px;border-top:1px solid var(--border)}
+.studio .provider-options,.studio .network-fields,.studio .destinations {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.studio .provider-options {margin-top:22px}
+.studio .provider-options>div,.studio .destinations label {display:flex;align-items:center;gap:12px;background:var(--inset);border:1px solid var(--border);padding:14px;border-radius:12px}
+.studio .network-fields label {display:grid;gap:6px;color:var(--muted);font-size:14px}
+.studio .social-hub :is(input,select) {padding:10px 12px;min-height:40px;border-radius:9px;font:inherit;max-width:100%}
+.studio .add-network p,.studio .delivery p:not(:empty) {margin:14px 0;max-width:75ch;overflow-wrap:anywhere}
+.studio .delivery-state {display:inline-flex;font-size:12px;font-weight:600;color:var(--link);background:#243353;padding:5px 11px;border-radius:24px}
+.studio .delivery-state.success {background:#163736;color:var(--green)}
+.studio .delivery-state.warning {background:#472c32;color:var(--danger)}
+.studio .delivery-heading {margin:32px 0 16px}
+.studio .delivery-heading h3 {font-size:21px;letter-spacing:-.5px}
+.studio .delivery-heading select {max-width:320px;font-size:14px}
+.studio .delivery-empty {padding:18px 4px;text-align:center;color:var(--link)}
+.studio .delivery-empty h4 {color:var(--ink);font-size:17px;margin:10px 0 4px}
+.studio .delivery details {margin:12px 0}
+.studio .delivery summary {cursor:pointer;color:var(--link);font-size:14px}
+.studio .post-field {background:var(--inset);margin:10px 0;border-radius:10px;padding:8px 14px 2px}
+.studio .post-field strong {text-transform:capitalize}
+.studio .post-field p {white-space:pre-wrap;user-select:text}
+.studio .destination-picker {border-top:1px solid var(--border);padding:12px 0 4px;margin-top:8px}
+.studio .destination-picker label {cursor:pointer;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.studio .destination-picker input[type=checkbox] {width:16px;height:16px;flex-shrink:0;margin:0;accent-color:var(--action)}
+.studio .destinations {margin:12px 0}
+.studio .destinations label.picked {border-color:var(--forest);background:var(--fresh)}
+.studio .destination-picker p {margin:10px 0}
+.studio :is(.social-hub,.destination-picker) [role=alert] {color:var(--danger)}
+@media(max-width:990px) {
+ .app-shell.studio .top-nav nav button {padding-inline:8px;gap:5px;font-size:13px;white-space:nowrap}
+ .app-shell.studio .nav-shell {gap:10px;padding-inline:18px}
+ .app-shell.studio .top-nav .secondary-button {padding-inline:10px;white-space:nowrap}
+}
+@media(max-width:890px) {
+ .app-shell.studio .top-nav nav button svg {display:none}
+ .app-shell.studio .top-nav .brand h1 {font-size:19px}
+}
+@media(max-width:770px) {
+ .app-shell.studio .nav-shell {flex-wrap:wrap;padding-block:10px}
+ .app-shell.studio .top-nav nav {order:3;flex-basis:100%;justify-content:space-between;flex-wrap:wrap}
+}
+.studio .google-guide {font-size:14px;margin:10px 0 16px;color:var(--muted)}
+.studio .google-guide summary {cursor:pointer;color:var(--link)}
+.studio .google-guide li {margin-top:6px}
+.studio .google-guide .text-button {min-height:unset;padding:0;font-size:inherit;display:inline}
+.studio .social-hub .group-heading {margin:0 0 20px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.studio .group-heading .source-tabs {border:0;margin:0}
+.studio .brand-grid {display:grid;grid-template-columns:minmax(196px,25%) minmax(0,1fr);gap:20px;align-items:start}
+.studio .social-hub .group-list {padding:8px;display:grid;gap:5px;max-height:65vh;overflow:auto}
+.studio .group-list button {text-align:left;padding:14px;border-radius:10px;background:transparent;border:1px solid transparent;color:var(--ink);overflow-wrap:anywhere;white-space:normal}
+.studio .group-list button.picked {background:var(--fresh);border-color:var(--forest)}
+.studio .group-list button:hover {background:var(--panel-raised)}
+.studio .brand-profile {background:var(--inset);border-radius:12px;padding:16px;margin:18px 0 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.studio .brand-form {display:grid;gap:17px;max-width:720px;margin:auto}
+.studio .brand-form label {display:grid;gap:6px;color:var(--muted);font-size:14px;min-width:0}
+.studio .brand-form .network-fields {margin-top:12px}
+.studio .social-hub .brand-intro {text-align:center;padding:52px 24px}
+.studio .brand-intro h3 {font-size:24px}
+.studio .brand-intro p {max-width:420px;margin:12px auto 24px}
+.studio .brand-marks,.studio .connect-platforms {display:flex;justify-content:center;gap:12px;margin-bottom:20px}
+.studio .brand-marks .network-icon {height:48px;width:48px;border-radius:15px}
+.studio .connect-platforms {justify-content:start;flex-wrap:wrap;margin-top:14px}
+.studio .connect-platforms .secondary-button {padding:6px 12px 6px 6px;font-size:13px}
+.studio .connect-platforms .network-icon {width:30px;height:30px}
+.studio .brand-start,.studio .group-management {margin-top:20px}
+.studio .group-management {border-top:1px solid var(--border);padding-top:12px}
+.studio .group-management .text-button {font-size:13px;color:var(--muted)}
+.studio .social-hub details.panel {margin-top:20px}
+.studio .delivery-heading {margin-top:0}
+.studio .destination-picker select {padding:7px 10px;border-radius:8px;max-width:245px;min-height:36px}
+.studio .social-hub .networks {overflow-wrap:anywhere}
+.studio .social-hub .network-title h3 {overflow-wrap:anywhere}
+.studio .destination-picker .network-line label {white-space:nowrap}
+.studio .destination-picker .network-line select {width:auto;max-width:220px}

@@ -1,0 +1,8 @@
+.music-tools fieldset{margin:0;padding:0;min-width:0;border:0}
+.music-tools :is(label,.music-row){display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-block:12px;overflow-wrap:anywhere}
+.music-tools :is(input:not([type=checkbox]),select){flex:1;min-width:110px;max-width:460px}
+.music-tools details{padding-block:12px;border-top:1px solid var(--border)}
+.music-tools summary{font-weight:600;color:var(--link);cursor:pointer}
+.music-tools p,.music-tools small{color:var(--muted);overflow-wrap:anywhere}
+.music-tools p:empty{display:none}
+.music-tools [role=status]{color:var(--link)}

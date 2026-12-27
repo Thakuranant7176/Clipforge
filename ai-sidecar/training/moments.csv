@@ -1,0 +1,33 @@
+split,category,reference,moment,preferred,alternative
+train,gaming,XB1jsrrPPWQ,Last life into a parry comeback,stakes reversal consequence tight,dependent skill reaction tight
+train,gaming,XB1jsrrPPWQ,Keep the decisive counterattack,stakes reversal consequence tight,stakes skill open tight
+train,gaming,MN8O8JZjIVk,An unlikely shot followed by the second kill,oddity skill proof tight,idle skill proof drags
+train,gaming,MN8O8JZjIVk,Show why the second shot matters,stakes skill consequence build,dependent routine reaction tight
+train,gaming,KDwxjllOhxQ,Impossible position resolved by a clutch,stakes skill proof tight,direct routine echo tight
+train,gaming,KDwxjllOhxQ,Keep the danger before the escape,stakes reversal proof build,dependent reversal reaction tight
+test,gaming,BNEUYpkpbqM,Two teams racing a final objective,stakes reversal proof tight,oddity routine reaction tight
+test,gaming,BNEUYpkpbqM,Show which side actually wins,stakes skill consequence tight,stakes skill open build
+train,podcast,9hZkoJuR-Ug,Rethink a habit by changing the question,question insight answer tight,direct routine echo tight
+train,podcast,9hZkoJuR-Ug,Include how the principle changes the choice,direct insight consequence tight,question insight open build
+train,podcast,waTzPF4P6oY,A counterintuitive negotiation tactic,oddity insight answer build,idle routine answer drags
+train,podcast,waTzPF4P6oY,Explain why the tactic changes a negotiation,question insight proof tight,dependent insight echo tight
+train,podcast,gWVHses2GCY,A shared realization that becomes a joke,direct punchline reaction tight,idle routine reaction tight
+train,podcast,gWVHses2GCY,Keep the exchange that makes the response clear,question reversal reaction tight,dependent reversal open tight
+test,podcast,TyBzqhz6n_M,A podcast premise gives way to an unexpected callback,direct reversal reaction build,direct routine reaction drags
+test,podcast,TyBzqhz6n_M,Preserve the false premise and response,question punchline reaction tight,dependent punchline echo tight
+train,standup,2Oy4HpUJSgE,A question earns a personalized comeback,question punchline reaction tight,dependent punchline reaction tight
+train,standup,2Oy4HpUJSgE,A response turns the original prompt around,question reversal answer tight,question routine echo drags
+train,standup,3G3Xap4bwpo,Heckle gives the retort its meaning,direct punchline reaction tight,dependent routine reaction tight
+train,standup,3G3Xap4bwpo,Keep the immediate response to the comeback,stakes punchline consequence build,stakes punchline open tight
+train,standup,gEHjmJDSma0,Airport misunderstanding resolved by a second interpretation,oddity reversal reaction build,dependent routine echo tight
+train,standup,gEHjmJDSma0,Keep the premise up to the unexpected interpretation,direct punchline answer tight,idle punchline echo drags
+test,standup,ZrU6T2a0XgU,Keep the audience detail that enables the joke,question punchline answer build,dependent punchline answer tight
+test,standup,ZrU6T2a0XgU,Exchange instead of applause alone,direct reversal reaction tight,idle routine reaction tight
+train,general,QyeF-_QPSbk,Unexpected result of a drop without air,question reveal proof tight,question routine echo tight
+train,general,QyeF-_QPSbk,Show the result under changed conditions,oddity insight proof build,oddity insight open tight
+train,general,ucmdPj0kdZ0,An illusion explained through the method,oddity reveal answer tight,dependent reveal echo tight
+train,general,ucmdPj0kdZ0,Keep the original illusion before its explanation,question reveal proof tight,idle routine proof drags
+train,general,hFZFjoX2cGg,A challenge with an unexpected solution,stakes reversal proof tight,dependent routine reaction tight
+train,general,hFZFjoX2cGg,Resolve an obstacle with the actual consequence,direct reveal consequence build,direct routine open drags
+test,general,5_d-ON4ktkc,Show the scale and the made shot,oddity skill proof tight,dependent routine reaction tight
+test,general,5_d-ON4ktkc,Pay off the challenge,stakes reveal consequence tight,stakes reveal open tight

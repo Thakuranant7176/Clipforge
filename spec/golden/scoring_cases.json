@@ -1,0 +1,344 @@
+[
+  {
+    "name": "all_75_boundary_normal",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 75,
+      "speech": 75,
+      "audio": 75,
+      "visual": 75,
+      "unexpected": 75
+    },
+    "expected": {
+      "total": 75.0,
+      "priority": "normal",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "all_74_below",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 74,
+      "speech": 74,
+      "audio": 74,
+      "visual": 74,
+      "unexpected": 74
+    },
+    "expected": {
+      "total": 74.0,
+      "priority": "below_threshold",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "all_90_boundary_high",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 90,
+      "speech": 90,
+      "audio": 90,
+      "visual": 90,
+      "unexpected": 90
+    },
+    "expected": {
+      "total": 90.0,
+      "priority": "high",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "all_100",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 100,
+      "speech": 100,
+      "audio": 100,
+      "visual": 100,
+      "unexpected": 100
+    },
+    "expected": {
+      "total": 100.0,
+      "priority": "high",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "chat_only_100_capped",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 100
+    },
+    "expected": {
+      "total": 100.0,
+      "priority": "normal",
+      "effective_weights": {
+        "chat": 1.0,
+        "speech": 0.0,
+        "audio": 0.0,
+        "visual": 0.0,
+        "unexpected": 0.0
+      },
+      "priority_cap_reason": "capped from high: only 1 independent signal(s) >= 50; need 2"
+    }
+  },
+  {
+    "name": "two_signals_redistributed",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 80,
+      "speech": 60
+    },
+    "expected": {
+      "total": 70.0,
+      "priority": "below_threshold",
+      "effective_weights": {
+        "chat": 0.5,
+        "speech": 0.5,
+        "audio": 0.0,
+        "visual": 0.0,
+        "unexpected": 0.0
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "two_strong_signals_high",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 100,
+      "speech": 100
+    },
+    "expected": {
+      "total": 100.0,
+      "priority": "high",
+      "effective_weights": {
+        "chat": 0.5,
+        "speech": 0.5,
+        "audio": 0.0,
+        "visual": 0.0,
+        "unexpected": 0.0
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "chat_spike_alone_others_zero",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 100,
+      "speech": 0,
+      "audio": 0,
+      "visual": 0,
+      "unexpected": 0
+    },
+    "expected": {
+      "total": 25.0,
+      "priority": "below_threshold",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "mixed_realistic",
+    "preset": "Balanced",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 75.0,
+    "high_threshold": 90.0,
+    "signals": {
+      "chat": 92,
+      "speech": 71,
+      "audio": 85,
+      "visual": null,
+      "unexpected": 64
+    },
+    "expected": {
+      "total": 79.24,
+      "priority": "normal",
+      "effective_weights": {
+        "chat": 0.29411764705882354,
+        "speech": 0.29411764705882354,
+        "audio": 0.23529411764705882,
+        "visual": 0.0,
+        "unexpected": 0.17647058823529413
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "conservative_mid",
+    "preset": "Conservative",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 82.0,
+    "high_threshold": 93.0,
+    "signals": {
+      "chat": 80,
+      "speech": 80,
+      "audio": 80,
+      "visual": 80,
+      "unexpected": 80
+    },
+    "expected": {
+      "total": 80.0,
+      "priority": "below_threshold",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  },
+  {
+    "name": "sensitive_mid",
+    "preset": "Sensitive",
+    "weights": {
+      "chat": 25.0,
+      "speech": 25.0,
+      "audio": 20.0,
+      "visual": 15.0,
+      "unexpected": 15.0
+    },
+    "candidate_threshold": 65.0,
+    "high_threshold": 85.0,
+    "signals": {
+      "chat": 70,
+      "speech": 70,
+      "audio": 70,
+      "visual": 70,
+      "unexpected": 70
+    },
+    "expected": {
+      "total": 70.0,
+      "priority": "normal",
+      "effective_weights": {
+        "chat": 0.25,
+        "speech": 0.25,
+        "audio": 0.2,
+        "visual": 0.15,
+        "unexpected": 0.15
+      },
+      "priority_cap_reason": null
+    }
+  }
+]

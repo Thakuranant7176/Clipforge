@@ -1,0 +1,31 @@
+.studio .caption-settings {
+ display:grid;grid-template-columns:minmax(0,1.28fr) minmax(205px,1fr);gap:24px;align-items:start;
+ margin:18px 0 12px;padding:18px 0 0;border:0;border-radius:0;border-top:1px solid var(--line);
+}
+.caption-title {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.studio .caption-title label {display:flex;align-items:center;gap:6px;margin:0}
+.studio .caption-controls,.studio .caption-controls-body {border:0;min-width:0;padding:0;margin:0}
+.caption-styles,.caption-position {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.studio .caption-choice {
+ background:var(--field);border:1px solid var(--line);border-radius:7px;color:var(--ink);font-size:13px;
+ font-weight:550;min-height:35px;padding:6px;text-align:center;
+}
+.studio .caption-choice:hover,.studio .caption-choice[aria-pressed=true] {background:var(--fresh);color:var(--link)}
+.studio .caption-choice[aria-pressed=true] {border-color:var(--link)}
+.studio .caption-position {margin-top:14px;gap:16px}
+.studio .caption-position label {display:grid;gap:4px;min-width:0;color:var(--muted);font-size:13px;margin:0}
+.studio .caption-position input[type=range] {width:100%;padding:0;margin:0;min-height:26px}
+.studio .caption-stage-wrap {min-width:0;text-align:center}
+.studio .caption-stage {position:relative;margin:auto;container-type:size;touch-action:none;overflow:hidden;
+ width:100%;background:#17263c;cursor:crosshair;border-radius:8px;user-select:none;-webkit-user-select:none}
+.studio .caption-stage-wrap p.hint {font-size:12px;line-height:1.4;margin:6px 0 0}
+.caption-guides,.caption-demo {position:absolute;pointer-events:none}
+.caption-guides {inset:5%;border:1px dashed #ffffff9c;box-shadow:0 0 0 1px #0002}
+.caption-demo {transform:translate(-50%,-50%);width:max-content;max-width:90%;line-height:1.12;overflow-wrap:anywhere;paint-order:stroke fill}
+.caption-demo.style-boxed {background:#101010a0;padding:.15em .29em}
+.caption-demo.style-pop span {display:inline-block;animation:cf-pop .11s ease-out both}
+.caption-demo.style-entrance {animation:cf-in .14s ease-out both}
+.studio .caption-stage .caption-exact {position:absolute;inset:0;width:100%;height:100%;max-height:none;background:#10121c}
+@keyframes cf-in {from{opacity:0;transform:translate(-50%,-50%) scale(.97)}}
+@keyframes cf-pop {from{transform:scale(.9)}}
+@media (max-width:740px) {.studio .caption-settings {grid-template-columns:1fr}}
