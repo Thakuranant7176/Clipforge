@@ -97,3 +97,41 @@ def retrain():
 def reset():
     with lib.connect() as db:db.execute("DELETE FROM music_config WHERE name LIKE 'rank:%'")
     return settings()
+
+@router.get('/listen/{key}')
+def listen(key:str):
+    from fastapi.responses import FileResponse
+    with lib.connect() as db:
+        row=db.execute('SELECT data FROM music_tracks WHERE id=?',(key,)).fetchone()
+    if row is None:raise HTTPException(404,'Unknown track')
+    try:path=lib.resolve(json.loads(row['data']),preview=True)
+    except (OSError,ValueError):
+        raise HTTPException(409,'File missing or changed. Import it again.') from None
+    return FileResponse(path,headers={'Cache-Control':'private, no-store'})
+
+class CatalogFiles(Strict):
+    files:list[str]=Field(min_length=1,max_length=150)
+    confirmed:Literal[True]
+
+@router.post('/catalog-files')
+def catalog_files(request:CatalogFiles):
+    """Use exact catalog names only. Never guess the rights of a near match."""
+    from pathlib import Path
+    from urllib.parse import unquote,urlsplit
+    by_name={}
+    for t in lib.catalog().values():
+        names={t['title'],Path(unquote(urlsplit(t['download']).path)).stem}
+        for name in names:by_name.setdefault(name.casefold(),set()).add(t['isrc'])
+    done=0
+    skipped=[]
+    for filename in dict.fromkeys(request.files):
+        p=Path(filename)
+        ids=by_name.get(p.stem.casefold(),set())
+        if len(ids)==1:
+            try:
+                lib.register(lib.Import(path=filename,rights='catalog',confirmed=True,isrc=next(iter(ids))))
+                done+=1
+                continue
+            except (OSError,ValueError,subprocess.SubprocessError):pass
+        skipped.append(p.name)
+    return dict(imported=done,skipped=skipped)

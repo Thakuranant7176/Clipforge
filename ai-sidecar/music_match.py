@@ -102,11 +102,25 @@ def rank(s,t,settings,model):
         context=t.get('context','').strip().casefold()
         cultural=(.11 if context==s['context'] else -.44) if context else 0
         speech=t['vocals'] and s['speech']
-        fit=(.38 if same else .23 if t['mood']==STYLE[mood][2] else .02)+.21*match+.18*energy+.08
+        fit=(.38 if same else .23 if t['mood']==STYLE[mood][2] or (mood=='driving' and t['genre'] in ('Funk','Phonk')) else .02)+.21*match+.18*energy+.08
         fit+=cultural+(.06 if t['genre'] in settings.genres else 0)-(.37 if speech else 0)
         if s['cue'] and t['features']['pulse']>.2:fit+=.04
         if s['progression']=='build':fit+=.05*min(1,t['features']['dynamics'])
         reason=f"{t['mood'].capitalize()} for a {mood} scene · "+(f"{bpm} BPM, target {s['tempo']}" if bpm else 'uncertain tempo')
+        idea=s.get('inspiration')
+        if idea:
+            genres={'Beat cut':('Brazilian Funk','Phonk'),'Groove':('Funk','Brazilian Funk'),
+                    'Spoken insight':('Podcast','Ambient','Electronic'),'Quiet tension':('Suspense','Minimal','Electronic'),
+                    'Slow build':('Cinematic','Felt piano','Ambient'),
+                    'Reveal':('Funk','Comedy','Jazz'),'Warm story':('Piano','Felt piano','Acoustic'),'Comeback':('Sport','Cinematic','Phonk')}
+            # A matching title is an extra fit cue only. The allowed library remains the sole input.
+            title=' '.join(t['title'].casefold().split())
+            if len(title)>=6 and title in [part.strip() for part in re.split(r' [–—-] | \(',idea['sound'].casefold())]:
+                fit+=.10
+                reason+=' · matching title in library'
+            if t['genre'] in genres.get(idea['style'],()) or t['genre']==idea['genre']:
+                fit+=.08 if idea['genre']!=t['genre'] else .15
+                reason+=' · '+idea['style']+' reference'
         if speech:reason+=' · vocals may mask speech'
         if cultural:reason+=' · matching context' if cultural>0 else ' · different cultural context'
     vector=embedding(s,t)
@@ -121,6 +135,11 @@ def recommend(record,edit,intervals,words):
         config=options(db)
         model=read(db,'rank:'+scope(record)) if config.learning else None
         library=tracks(db,True)
+        from creative import safe_choice
+        idea=safe_choice(db,s,record) if edit.music.mode in ('inherit','auto') else None
+        if idea:
+            s['progression']=idea['progression']
+            s['inspiration']=idea
     choices=sorted([rank(s,t,config,model) for t in library],key=lambda x:-x['confidence'])
     dry=rank(s,{},config,model)
     preferred=choices[0] if choices and not s['avoid'] and choices[0]['confidence']>max(59,dry['confidence']) else dry

@@ -193,4 +193,18 @@ def default_edit(record):
  a,b=suggestion.get('emphasis_start'),suggestion.get('emphasis_end')
  if edit.max_upscale>1 and a is not None and b is not None and record['start']<=record['source_origin']+a<record['source_origin']+b<=record['end']:
   edit.zooms=[Zoom(start=record['source_origin']+a,end=record['source_origin']+b,factor=suggestion.get('emphasis_factor',1.12))]
+ if (edit.captions.enabled and edit.captions.style=='highlight' and not record.get('preferred_style')
+     and q.get('automatic_editing',True) and {'start','end','source_origin'}<=record.keys()):
+  # Adapt only new default drafts, never an editor submission or a restored revision.
+  try:
+   import creative,music_library,music_match
+   with music_library.connect() as db:
+    if creative.config(db).apply:
+     spans=[(record['start'],record['end'])]
+     words=remap_words(record.get('transcript',[]),record['source_origin'],spans)
+     idea=creative.safe_choice(db,music_match.scene(record,edit,spans,words),record)
+     if idea:edit.captions.style=idea['caption']
+  except Exception:
+   import logging
+   logging.getLogger('clipforge').warning('Creative reference unavailable. Kept caption defaults.')
  return edit

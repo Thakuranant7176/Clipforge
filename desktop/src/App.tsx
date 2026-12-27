@@ -1,4 +1,5 @@
 import {MusicSettings} from './Music';
+import Creative from './Creative';
 import LocalModels from './LocalModels';
 import CreatorBrowser from './CreatorBrowser';
 import Social from './Social';
@@ -48,7 +49,7 @@ import {motion} from 'motion/react';
 import {LearningPanel} from './Preferences';
 import {Icon,Mark} from "./StudioIcons";
 
-type Tab = "Models" | "Model Lab" | "System Health" | "Processing Queue" | "Quality Control" | "Dashboard" | "Stream Monitor" | "Region Studio" | "Clip Library" | "Social" | "Settings";
+type Tab = "Models" | "Model Lab" | "System Health" | "Processing Queue" | "Quality Control" | "Dashboard" | "Stream Monitor" | "Region Studio" | "Clip Library" | "Social" | "Music" | "Trends" | "Settings";
 
 interface RustMediaMetadata {
   path: string;
@@ -170,9 +171,9 @@ interface DbWorkspaceResponse {
 }
 
 const WORKSPACE_STORAGE_KEY = "clipforge-workspace-v1";
-const mainTabs: Tab[] = ["Dashboard", "Clip Library", "Processing Queue", "Social", "Settings"];
+const mainTabs: Tab[] = ["Dashboard", "Clip Library", "Processing Queue", "Music", "Trends", "Social", "Settings"];
 const advancedTabs: Tab[] = ["Stream Monitor", "Region Studio", "Quality Control", "Model Lab", "System Health"];
-const tabNames: Record<Tab,string> = {Models:"Models",Dashboard:"Create", "Clip Library":"My clips", "Processing Queue":"Activity", Social:"Social", Settings:"Settings", "Stream Monitor":"Manual workspace", "Region Studio":"Saved camera areas", "Quality Control":"Highlight selection", "Model Lab":"Model Lab", "System Health":"System & storage"};
+const tabNames: Record<Tab,string> = {Models:"Models",Dashboard:"Create", "Clip Library":"My clips", "Processing Queue":"Activity", Music:"Music", Trends:"Trends", Social:"Social", Settings:"Settings", "Stream Monitor":"Manual workspace", "Region Studio":"Saved camera areas", "Quality Control":"Highlight selection", "Model Lab":"Model Lab", "System Health":"System & storage"};
 
 const readWorkspace = (): WorkspaceState => {
   const fallback = initialWorkspace();
@@ -1136,7 +1137,7 @@ function App() {
     }
   };
 
-  const mainIcons = {Dashboard:'home', 'Clip Library':'clips', 'Processing Queue':'activity', Social:'social', Settings:'settings'} as const;
+  const mainIcons = {Dashboard:'home', 'Clip Library':'clips', 'Processing Queue':'activity', Music:'music', Trends:'trends', Social:'social', Settings:'settings'} as const;
   const settingsPage = tab === 'Models' || advancedTabs.includes(tab);
   const activeTab = settingsPage ? 'Settings' : tab;
   const [libraryFilter,setLibraryFilter]=useState<'ready'|'review'|'missing'>('ready');
@@ -1289,6 +1290,8 @@ function App() {
             /></details>
           )}
 
+          {tab === "Music" && <MusicSettings port={systemStatus?.sidecar_port??8765}/>}
+          {tab === "Trends" && <Creative port={systemStatus?.sidecar_port??8765}/>}
           {tab === "Social" && <Social root={workspace.storageRoot} onCreate={()=>setTab('Dashboard')} port={systemStatus?.sidecar_port ?? 8765}/>}
           {tab === "Models" && <>
             {!setup.ready&&<ModelSetup setup={setup} retry={connectEngine}/>}
@@ -1311,7 +1314,7 @@ function App() {
                   </button>)}
               </div>
             </section>
-            <MusicSettings port={systemStatus?.sidecar_port??8765}/>
+
             <LearningPanel port={systemStatus?.sidecar_port??8765}/>
             {setup.ready&&<>
               <QualityControl port={systemStatus?.sidecar_port ?? 8765}/>

@@ -378,3 +378,7 @@ Added [reference-based short selection](42_SELECTION_LEARNING.md), clip-only fin
 ## 2026-12-27 • 0.12.1 installed
 
 Installed at a saved checkpoint on request. Verified the active library and resumed the existing recorded review with 35B. See [verification](08_TEST_RESULTS.md).
+
+## 2026-12-27 • 0.14.0
+
+Added [Music and Trends](44_MUSIC_TRENDS.md) to the desktop sidebar. Search and preview allowed files, import matching local catalog items, check public references, and use compatible scene cues for new shorts. Installed the private Mac build while idle.

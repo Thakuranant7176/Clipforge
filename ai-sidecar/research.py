@@ -116,10 +116,10 @@ def configure(settings:Settings):
 
 
 def loop():
-    import scouting
+    import scouting,creative
     while not stop.is_set():
         wake.clear()
-        for task in (refresh,scouting.poll):
+        for task in (refresh,scouting.poll,creative.update):
             if stop.is_set():break
             try:task()
             except Exception:

@@ -7,7 +7,7 @@ type Track={id:string;title:string;genre:string;allowed:boolean;mood:string;isrc
 type Options={enabled:boolean;intensity:number;genres:string[];learning:boolean};
 type Library={library:Track[];catalog:Track[];options:Options;moods:string[];feedback:number;models:number};
 type Choice={id:string|null;title:string;confidence:number;reason:string};
-type Result={scene:{mood:string;cue:number|null};recommended:Choice;choices:Choice[];selected:Track|null;library:Track[];reason:string;intensity:number;learning:boolean;model:number|null};
+type Result={scene:{inspiration?:{style:string;source:string};mood:string;cue:number|null};recommended:Choice;choices:Choice[];selected:Track|null;library:Track[];reason:string;intensity:number;learning:boolean;model:number|null};
 const clean={title:'',genre:'',rights:'owned',mood:'calm',context:'',license_note:'',credit:'',isrc:'',vocals:false,confirmed:false};
 function Level({value,set}:{value:number;set:(n:number)=>void}){
   return <label>Music intensity · {value}%<input type="range" min="0" max="100" value={value} onChange={e=>set(+e.target.value)}/></label>
@@ -15,10 +15,17 @@ function Level({value,set}:{value:number;set:(n:number)=>void}){
 export function MusicSettings({port}:{port:number}){
   const base='http://127.0.0.1:'+port+'/music';
   const [data,set]=useState<Library>(),[msg,say]=useState(''),[busy,wait]=useState(false);
+  const [search,filter]=useState(''),[group,choose]=useState('All'),[playing,listen]=useState('');
+  const [batch,select]=useState<string[]>([]),[rights,confirmRights]=useState(false);
   const [form,fill]=useState(clean),[tempo,bpm]=useState(''),[file,path]=useState('');
   async function send(route='',body?:unknown){
     wait(true);say('');
     try{
+      if(route==='/catalog-files'){
+        const result=await api<{imported:number;skipped:string[]}>(base+route,body);
+        say('Imported '+result.imported+'. '+(result.skipped.length?'Skipped '+result.skipped.join(', '):''));
+        select([]);confirmRights(false);route='';body=undefined
+      }
       if(route==='/train')say((await api<{message:string}>(base+route,body)).message);
       set(await api<Library>(base+(route==='/train'?'':route),route==='/train'?undefined:body));
       if(route==='/import'){fill(clean);path('');bpm('');say('Added to your allowed library. Keep the original file in place.')}
@@ -32,13 +39,30 @@ export function MusicSettings({port}:{port:number}){
   const entry=data?.catalog.find(x=>x.isrc===form.isrc);
   const change=(v:Partial<Options>)=>o&&set({...data!,options:{...o,...v}});
   const save=(v:Partial<Options>)=>{change(v);void send('/settings',{...o,...v})};
-  return <section className="panel music-tools"><h3>Music settings</h3>
+  const groups:Record<string,string>={driving:'Gaming',groove:'Lifestyle',epic:'Action',playful:'Comedy',tense:'Suspense',curious:'Education',warm:'Wholesome',calm:'Podcast',triumphant:'Sports',tender:'Emotional'};
+  const belongs=(t:Track,k:string)=>k==='All'||(k==='Funk & phonk'?/funk|phonk/i.test(t.genre):groups[t.mood]===k);
+  const rows=(data?.library??[]).filter(t=>belongs(t,group)&&[t.title,t.genre,t.mood,groups[t.mood]].join(' ').toLowerCase().includes(search.trim().toLowerCase())).sort((a,b)=>a.title.localeCompare(b.title));
+  const active=data?.library.find(t=>t.id===playing);
+  return <div className="sound-space"><section className="panel music-tools"><div className="sound-bar"><h3>Soundtrack library</h3><input type="search" aria-label="Search tracks" value={search} onChange={e=>filter(e.target.value)} placeholder="Search tracks or genres"/></div>
     {data&&o?<fieldset disabled={busy}>
       <div className="music-row"><label><input type="checkbox" checked={o.enabled} onChange={e=>save({enabled:e.target.checked})}/> Choose music automatically</label>
       <span>{data.library.filter(x=>x.allowed).length} allowed</span></div>
       <p>Only your approved files can be mixed. ClipForge can keep the original sound when a scene needs space.</p>
       <div onPointerUp={()=>save({})} onKeyUp={()=>save({})}><Level value={o.intensity} set={intensity=>change({intensity})}/></div>
-      {data.library.map(t=><label key={t.id}><input type="checkbox" checked={t.allowed} onChange={e=>void send('/allow',{id:t.id,allowed:e.target.checked})}/>{t.title} · {t.genre} · {t.mood} · {t.bpm||t.features.tempo||'Unknown'} BPM</label>)}
+      <div className="sound-filters">{['All','Funk & phonk',...Object.values(groups)].filter(k=>k==='All'||data.library.some(t=>belongs(t,k))).map(k=><button key={k} aria-pressed={group===k} onClick={()=>choose(k)}>{k}</button>)}</div>
+      {active&&<div className="now-playing"><strong>{active.title}</strong><audio key={playing} autoPlay controls src={base+'/listen/'+playing} onError={()=>say('Cannot play this track. Check the file or import it again.')}/><button className="text-button" onClick={()=>listen('')}>Close</button></div>}
+      {rows.length===0&&<p>{data.library.length?'No matching tracks.':'Add a licensed track to start your local library.'}</p>}
+      {rows.map(t=><article key={t.id} className="sound-entry">
+        <button className="preview-key" aria-label={'Preview '+t.title} aria-pressed={playing===t.id} onClick={()=>listen(playing===t.id?'':t.id)}>{playing===t.id?'■':'▶'}</button>
+        <div><strong>{t.title}</strong><small>{groups[t.mood]} · {t.genre} · {t.mood} · {t.bpm||t.features.tempo||'Unknown'} BPM</small></div>
+        <label><input type="checkbox" checked={t.allowed} aria-label={'Allow '+t.title} onChange={e=>void send('/allow',{id:t.id,allowed:e.target.checked})}/>Allowed</label>
+      </article>)}
+      <details><summary>Import several catalog tracks</summary>
+        <p>Choose local files with their original catalog names. Exact matches receive their category, tempo and credits. Unrecognized names are skipped.</p>
+        <button className="secondary-button" onClick={async()=>{try{const files=await open({multiple:true,filters:[{name:'Audio',extensions:['wav','mp3','m4a','flac','aiff','ogg']}]});if(files){select(files);confirmRights(false)}}catch(e){say(String(e))}}}>Choose files</button>
+        {!!batch.length&&<><p>{batch.length} selected</p><label><input type="checkbox" checked={rights} onChange={e=>confirmRights(e.target.checked)}/>I verified these are the matching Kevin MacLeod CC BY 4.0 recordings.</label>
+        <button disabled={!rights||batch.length>150} className="primary-button" onClick={()=>void send('/catalog-files',{files:batch,confirmed:rights})}>Analyze and add</button>{batch.length>150&&<p>Choose up to 150 files.</p>}</>}
+      </details>
       <details><summary>Add a licensed track</summary>
         <p>Use a local file you may edit and share commercially. Catalog entries are suggestions. Confirm the exact track and terms at the source.</p>
         <label>Usage rights<select value={form.rights} onChange={e=>fill({...clean,rights:e.target.value})}>
@@ -68,7 +92,7 @@ export function MusicSettings({port}:{port:number}){
         <button disabled={!data.models} onClick={()=>void send('/reset',{})}>Reset music profiles</button></div>
       </details>
     </fieldset>:!busy&&<button onClick={()=>void send()}>Reload music settings</button>}
-    <p role="status">{busy?'Checking library…':msg}</p></section>
+    <p role="status">{busy?'Checking library…':msg}</p></section></div>
 }
 
 type MusicEdit={mode:string;track?:string|null;offset?:number;intensity?:number|null;context?:string};
@@ -92,6 +116,7 @@ export function ClipMusic({id,base,draft,update,preview}:{id:string;base:string;
     </select></label>
     {r&&<>
       <p>{r.scene.mood} · {r.scene.cue!=null?'Cue at '+r.scene.cue.toFixed(1)+'s':'No reliable cue'} · {r.model?'Personalized':'Baseline'}</p>
+      {r.scene.inspiration&&<p>Trend · {r.scene.inspiration.style} from {r.scene.inspiration.source}</p>}
       <p>Recommended · {r.recommended.title} · {r.recommended.reason}</p>
       <p>Preview and export · {r.selected?.title||'Source audio'} · {r.reason}</p>
       {r.choices.length>0&&<details><summary>Alternatives · fit out of 100</summary>
@@ -103,6 +128,6 @@ export function ClipMusic({id,base,draft,update,preview}:{id:string;base:string;
       {r.learning?<details><summary>Rate music fit</summary>
         <label>Optional score<input type="number" min="1" max="10" placeholder="1–10" value={rating} onChange={e=>rate(e.target.value)}/></label>
         <div className="music-row">{['approve','reject',...(r.selected?['replace','level','timing']:['silence'])].map((a,i)=><button key={a} onClick={()=>void log(a)}>{['Good fit','Poor fit',r.selected?'Prefer replacement':'Prefer silence','Save volume','Save timing'][i]}</button>)}</div>
-      </details>:<p>Enable local music learning in Settings to rate this mix.</p>}
+      </details>:<p>Enable local learning in Music to rate this mix.</p>}
     </>}<p role="status">{msg}</p></details>
 }

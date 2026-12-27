@@ -1,5 +1,7 @@
 # 01 - Master Checklist
 
+[0.14.0 Music, Trends and verification](44_MUSIC_TRENDS.md)
+
 See [0.13.0 music acceptance record](43_MUSIC.md) for verified work and outstanding listening, research and personal training checks.
 
 [0.12.0 editorial tools, verification and pending installation](41_EDITORIAL.md)

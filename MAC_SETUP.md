@@ -1,10 +1,16 @@
-# ClipForge 0.12.0 for Apple Silicon Macs
+# ClipForge 0.14.0 for Apple Silicon Macs
 
 [Editorial tools and channel research](#editorial-tools-and-channel-research) · [Verification and rollout checklist](CHECKLIST/41_EDITORIAL.md)
 
 [0.11 queue and selection](CHECKLIST/38_QUEUE_AND_SELECTION.md) · **Settings → Models → Choose by source** uses 9B for live streams and the first pass, then 35B for recorded review on qualified Macs. Shorts aim for 30–40 seconds, including punchlines as short as 10 seconds and exceptional endings up to 70 seconds. Drag waiting items in **Activity → Source queue**. Connection failures retry for up to eight minutes. Other recoverable errors get two retries before the queue moves on.
 
 This private build is ad hoc signed. It has no Developer ID signature or Apple notarization. macOS may block a downloaded copy. Use a signed, notarized build for public distribution.
+
+## Music and Trends
+
+Open **Music** in the sidebar to preview tracks, filter by category, and choose which recordings ClipForge may use. Turn on **Choose music automatically** for new clips. Files stay on your Mac. Add local audio you have permission to use. Keep it in place after import. Use **My clips → Edit → Music** to choose a specific track, adjust timing, preview the mix or select **No music**.
+
+In **Trends**, choose **Refresh trends** to check public YouTube and Instagram Reels references. Background refresh and applying matching ideas to new shorts are independent switches. You can use these without a social login. Optional keyword search needs a YouTube Data API v3 key in Keychain. Public references can guide captions and music timing. Only allowed local tracks can be mixed. See [sources, controls and limits](CHECKLIST/44_MUSIC_TRENDS.md).
 
 ## Start clipping
 

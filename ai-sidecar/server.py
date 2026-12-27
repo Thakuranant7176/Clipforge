@@ -210,7 +210,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ClipForge Local AI Sidecar",
-    version="0.13.0",
+    version="0.14.0",
     lifespan=lifespan
 )
 
@@ -234,7 +234,8 @@ import preferences, model_library, performance
 app.include_router(performance.router)
 app.include_router(preferences.router)
 app.include_router(model_library.router)
-import music_api
+import music_api,creative
+app.include_router(creative.router)
 app.include_router(music_api.router)
 
 from starlette.middleware.trustedhost import TrustedHostMiddleware

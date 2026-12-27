@@ -323,3 +323,7 @@ The preview used local read-only data, extracted thumbnail frames, a simulated T
 ## 2026-12-27 • 0.12.1 installed
 
 The owner requested immediate installation. Stopped the deferred updater, paused recorded review at 33 of 41, backed up the database and both checkpoints, then quit the old app. The two bundles were exchanged atomically. Installed version, signature and packaged ranking file passed verification. The initial launch inherited an isolated test database. Relaunched with a clean environment and verified the original library before resuming the queue. The 301 clip records, 23 rating events on ten clips, nine preference versions, labels, content groups, accounts, browser preferences and model selections matched the backup. Both prior podcast exports were present. All 154 saved response files, 41 indexed windows and the cached recording remained available. Observed the same recorded job running again at candidate 33 of 41, 35B resident and live routing set to 9B. No new Shorts quality comparison was run as part of installation.
+
+## 2026-12-27 • 0.14.0
+
+All 360 isolated Python tests passed. Verified the native desktop tabs, playback byte ranges, a controlled short export, all four public metadata feeds and recommendations on 35 saved records. See [the verification record and outstanding listening checks](44_MUSIC_TRENDS.md). Keyword search used a fixture because no research key was available.

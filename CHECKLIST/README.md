@@ -1,5 +1,7 @@
 # CHECKLIST - project memory index
 
+[0.14.0 Music, Trends and verification](44_MUSIC_TRENDS.md)
+
 [0.13.0 music settings, acquisition list, research methods and open tests](43_MUSIC.md)
 
 See [recorded transfers and model checks](40_RECORDING_CACHE.md), [the queue and clip selection](38_QUEUE_AND_SELECTION.md), [remaining checks](39_REMAINING_WORK.md) and [full-video analysis](37_FULL_VIDEO.md).

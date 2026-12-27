@@ -111,9 +111,9 @@ def tracks(db,allowed=False):
     return [dict(json.loads(r['data']),allowed=bool(r['allowed'])) for r in db.execute(
         'SELECT data,allowed FROM music_tracks WHERE allowed=1 OR ? ORDER BY id',(int(not allowed),))]
 
-def resolve(track):
+def resolve(track,*,preview=False):
     with connect() as db:
-        row=db.execute('SELECT path,data FROM music_tracks WHERE id=? AND allowed=1',(track['id'],)).fetchone()
+        row=db.execute('SELECT path,data FROM music_tracks WHERE id=? AND (allowed=1 OR ?)',(track['id'],int(preview))).fetchone()
     if not row or json.loads(row['data'])['confirmed_at']!=track['confirmed_at']:raise ValueError('Library changed')
     path=Path(row['path'])
     if not path.is_file() or path.is_symlink() or digest(path)!=track['id']:raise ValueError('File changed or missing')
