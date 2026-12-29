@@ -178,7 +178,7 @@ def saved(db,row):
 def refresh_delivery(db,key,path,gid):
     """Freeze the copy across destinations once any delivery begins."""
     if db.execute("""SELECT 1 FROM social_deliveries WHERE clip=? AND
-        (state NOT IN ('queued','manual','paused') OR opened OR remote IS NOT NULL)""",(key,)).fetchone():return
+        (state NOT IN ('queued','ig_queued','manual','paused') OR opened OR remote IS NOT NULL)""",(key,)).fetchone():return
     row=db.execute('SELECT * FROM quality_candidates WHERE id=? AND output=? AND group_id IS ?',
                    (key,path,gid)).fetchone()
     if not row:return

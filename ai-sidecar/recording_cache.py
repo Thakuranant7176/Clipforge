@@ -57,7 +57,11 @@ def require(job):
         raise live.StreamAccessError(job['deferred_access_error'])
     receipt = job['cached_recording']
     path = Path(receipt['file'][0])
-    if (receipt['owner'] != identity(job) or path.name not in _formats
+    end = receipt.get('end')
+    advertised = job['remote_identity'][2]
+    if (not isinstance(end,(int,float)) or not math.isfinite(end) or end<=0
+            or (end!=advertised and (not float(advertised).is_integer() or abs(end-advertised)>=1))
+            or receipt['owner'] != identity(job) or path.name not in _formats
             or _check(path) != receipt['file']):
         raise ValueError(_changed)
     return path
@@ -127,7 +131,7 @@ def prepare(job):
         if not done.exists() or done.read_text().strip() != str(media_id):
             raise ValueError('Could not verify the recording ID. Check the link and retry.')
         actual, streams = media.media_info(path)
-        end = smart.recording_end(job, 0, duration, actual, streams)
+        end = smart.recording_end(job, 0, duration, actual, streams, whole_file=True)
         if not media.track_span(streams, actual, 'audio'):
             raise media.MediaTimingError('Recording has no audio track. Import a complete recording with audio.')
         media.check_part(path, end)

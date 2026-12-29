@@ -382,3 +382,11 @@ Installed at a saved checkpoint on request. Verified the active library and resu
 ## 2026-12-27 • 0.14.0
 
 Added [Music and Trends](44_MUSIC_TRENDS.md) to the desktop sidebar. Search and preview allowed files, import matching local catalog items, check public references, and use compatible scene cues for new shorts. Installed the private Mac build while idle.
+
+## 2026-12-29 • 0.15.5
+
+Added [session cleanup](53_SESSION_CLEANUP.md) with a single preview, protected uploads and ratings, and recoverable local moves. Recorded links accept a rounded whole-second end only with matching audio and picture clocks. A held link can be checked or replaced while another recording runs.
+
+## 2026-12-29 • 0.15.6
+
+Integrated the group Upload screen into main and moved Trends into Settings. [Upload progress](54_UPLOAD_PROGRESS.md) shows outgoing transfer speed, bytes sent, percent complete and scheduled work. The read-only panel can filter the queue by group without changing the upload selection. The private updater supports matching Account bundles and waits for a natural quit.

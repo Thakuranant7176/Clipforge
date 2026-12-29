@@ -53,7 +53,11 @@ export function useOvernight(port:number){
     }catch(e){setError(e instanceof Error?e.message:'Queue unavailable. Try again.');}
     finally{setWorking(false);}
   }
-  return {data,working,error,disconnected,send};
+  function forget(id:string){
+    version.current++;
+    setData(current=>current&&{...current,items:current.items.filter(item=>item.id!==id)});
+  }
+  return {data,working,error,disconnected,send,forget};
 }
 
 function RetryTime({item,active}:{item:Entry;active:boolean}){
@@ -158,7 +162,8 @@ function Lane({title,items,disabled,active,send,session}:{
   </section>;
 }
 
-export default function Overnight({queue,activity,busy,onOpen,session}:{
+export default function Overnight({queue,activity,busy,onOpen,session,onDelete}:{
+  onDelete:(id:string)=>void;
   queue:ReturnType<typeof useOvernight>;activity:boolean;busy:boolean;onOpen:()=>void;session:(key:string)=>ReactNode;
 }){
   const {data,working,error,send,disconnected}=queue;
@@ -232,15 +237,16 @@ export default function Overnight({queue,activity,busy,onOpen,session}:{
                 {!!item.attempts&&' · '+item.attempts+' automatic '+(item.attempts===1?'retry':'retries')}
                 {!!item.clips&&' · '+item.clips+' ready'}</p>
               {item.detail&&<p>{item.detail}</p>}
-              {blocked&&<p>{running?'Pause the queue to check this link or replace it.':!item.clips&&!item.reviews?'A permitted recording keeps this group and starts with uploads off.':''}</p>}
+              {blocked&&<p>{!item.clips&&!item.reviews?'Use a permitted file to keep the group with uploads off. ':''}{running?'Available sources join the running queue.':''}</p>}
               {details&&<details className="disclosure queue-saved"><summary>Source &amp; saved clips</summary>{details}</details>}
             </div>
             <div className="queue-actions">
-              {blocked?!running&&<>
+              {blocked?<>
                 <button className="secondary-button" disabled={disabled} onClick={()=>void check([item])}>Check again</button>
                 {!item.clips&&!item.reviews&&<button className="secondary-button" disabled={disabled} onClick={()=>void useRecording(item)}>Use file</button>}
               </>:<button className="secondary-button" disabled={disabled} onClick={()=>void send(item.id+'/retry')}>{item.state==='stopped'?'Resume':'Retry'}</button>}
               <button className="text-button" disabled={disabled} onClick={()=>void send(item.id,undefined,'DELETE')}>Remove</button>
+              {details&&<button className="text-button cleanup-action" disabled={disabled} onClick={()=>onDelete(item.id)}>Delete session</button>}
             </div>
           </div>;
         })}

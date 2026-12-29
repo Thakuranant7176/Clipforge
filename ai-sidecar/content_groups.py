@@ -30,16 +30,24 @@ def migrate(db):
           route TEXT, archived INTEGER NOT NULL DEFAULT 0, created REAL NOT NULL)""")
         for table, fields in {
             'content_groups': {'voice':"TEXT NOT NULL DEFAULT 'auto'"},
-            'social_accounts': {'group_id':'TEXT','username':'TEXT'},
-            'social_plans': {'group_id':'TEXT','brand':'TEXT'},
+            'social_accounts': {'group_id':'TEXT','username':'TEXT','ig_id':'TEXT','ig_page':'TEXT','ig_checked':'REAL',
+                                'ig_method':'TEXT','ig_business':'TEXT','ig_status':'TEXT','ig_auto':'INTEGER DEFAULT 0',
+                                'ig_expires_at':'REAL','ig_next_check':'REAL','ig_renew_after':'REAL','ig_uploaded_at':'REAL',
+                                'ig_renew_failed':'INTEGER DEFAULT 0'},
+            'social_plans': {'group_id':'TEXT','brand':'TEXT','ig_grants':'TEXT'},
             'social_exports': {'group_id':'TEXT'},
-            'social_deliveries': {'group_id':'TEXT','opened':'INTEGER DEFAULT 0','posted':'REAL','checked':'REAL','metrics_error':'TEXT','refresh_at':'REAL DEFAULT 0'},
+            'social_deliveries': {'group_id':'TEXT','ig_owner':'TEXT','ig_container':'TEXT','ig_expires':'REAL','opened':'INTEGER DEFAULT 0','posted':'REAL','checked':'REAL','metrics_error':'TEXT','refresh_at':'REAL DEFAULT 0',
+                                  'ig_permalink':'TEXT','ig_attempted':'INTEGER DEFAULT 0','ig_link_due':'REAL',
+                                  'ig_link_tries':'INTEGER DEFAULT 0','ig_publish_pending':'INTEGER DEFAULT 0'},
         }.items():
             columns = {r[1] for r in db.execute('PRAGMA table_info('+table+')')}
             for field,kind in fields.items():
                 if field not in columns:
                     db.execute(f'ALTER TABLE {table} ADD COLUMN {field} {kind}')
+        db.execute("""UPDATE social_accounts SET ig_method='facebook',ig_status='connected',ig_auto=1
+                      WHERE ig_id IS NOT NULL AND ig_page IS NOT NULL AND ig_method IS NULL AND active=1""")
         db.execute('CREATE INDEX IF NOT EXISTS social_group ON social_accounts(group_id,active)')
+        db.execute("CREATE UNIQUE INDEX IF NOT EXISTS instagram_owner ON social_accounts(ig_id) WHERE active=1 AND ig_id IS NOT NULL")
         db.commit()
 
 
@@ -172,15 +180,18 @@ def retire(key,archived,delete=False):
     import social
     with social.exclusive(),lock,connect() as db:
         require(db,key,False)
-        if db.execute("SELECT 1 FROM social_deliveries WHERE group_id=? AND state='sending'",(key,)).fetchone():
-            raise HTTPException(409,'Finish the current YouTube transfer first.')
+        if db.execute("SELECT 1 FROM social_deliveries WHERE group_id=? AND state IN ('sending','ig_sending','ig_publishing','ig_polling')",(key,)).fetchone():
+            raise HTTPException(409,'Finish the current transfer first.')
         if archived:
             db.execute("""UPDATE social_deliveries SET state='paused',detail='Group unavailable. Local copy kept.'
-                WHERE group_id=? AND state IN ('manual','queued','checking','failed')""",(key,))
+                WHERE group_id=? AND state IN ('manual','queued','checking','failed','ig_queued','ig_processing','ig_ready')""",(key,))
         if delete:
+            db.execute('DELETE FROM library_routes WHERE group_id=?',(key,))
             for row in db.execute("SELECT id FROM social_accounts WHERE group_id=? AND active=1 AND channel IS NOT NULL",(key,)):
                 social.youtube.vault('grant-'+row['id'],'delete')
-            db.execute("UPDATE social_accounts SET active=0,channel=NULL,route='{}',username=NULL WHERE group_id=?",(key,))
+            for row in db.execute("SELECT id FROM social_accounts WHERE group_id=? AND active=1 AND ig_id IS NOT NULL",(key,)):
+                social.instagram.vault(row['id'],'delete')
+            db.execute("UPDATE social_accounts SET active=0,ig_id=NULL,ig_page=NULL,ig_checked=NULL,channel=NULL,route='{}',username=NULL WHERE group_id=?",(key,))
             db.execute('''DELETE FROM social_accounts WHERE group_id=? AND id NOT IN (SELECT account FROM social_deliveries)
                 AND id NOT IN (SELECT value FROM social_plans, json_each(social_plans.accounts) WHERE group_id=?)''',(key,key))
             db.execute('DELETE FROM content_groups WHERE id=?',(key,))
@@ -241,7 +252,7 @@ def bind(key:str,item:Profile):
                     raise HTTPException(409,'The original profile is available again. Refresh the group.')
                 if db.execute("SELECT 1 FROM social_accounts WHERE group_id=? AND active=1 AND (provider!='youtube' OR channel IS NULL)",(key,)).fetchone():
                     raise HTTPException(409,'Remove manual accounts first. Verify them again after repair.')
-                if db.execute("SELECT 1 FROM social_deliveries WHERE group_id=? AND state='sending'",(key,)).fetchone():
+                if db.execute("SELECT 1 FROM social_deliveries WHERE group_id=? AND state IN ('sending','ig_sending','ig_publishing','ig_polling')",(key,)).fetchone():
                     raise HTTPException(409,'Finish the current transfer before repair.')
             elif db.execute('SELECT 1 FROM social_accounts WHERE group_id=? AND active=1',(key,)).fetchone():
                 raise HTTPException(409,'Remove the connected accounts before changing browser profiles.')

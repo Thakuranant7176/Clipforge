@@ -1,5 +1,9 @@
 # 01 - Master Checklist
 
+[0.15.6 Upload progress and verification](54_UPLOAD_PROGRESS.md)
+
+[0.15.5 Session cleanup, recovery and verification](53_SESSION_CLEANUP.md)
+
 [0.14.0 Music, Trends and verification](44_MUSIC_TRENDS.md)
 
 See [0.13.0 music acceptance record](43_MUSIC.md) for verified work and outstanding listening, research and personal training checks.

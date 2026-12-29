@@ -144,11 +144,13 @@ def hold(key,detail,clips=0,reviews=0):
 
 def paused_item(key,states):
     with connect() as db:
-        if db.execute("SELECT deadline FROM night_control").fetchone()[0]>time.time():
-            raise HTTPException(409,'Pause the overnight queue first.')
         row=db.execute("SELECT * FROM night_sources WHERE id=?",(key,)).fetchone()
         if not row or row['state'] not in states or key in checking:
             raise HTTPException(409,'This item changed. Refresh the queue and try again.')
+        # Held items are excluded from dispatch. Rechecking one or attaching
+        # an authorized copy must not require pausing unrelated analysis.
+        if row['state']!='needs_access' and db.execute("SELECT deadline FROM night_control").fetchone()[0]>time.time():
+            raise HTTPException(409,'Pause the overnight queue first.')
         return row
 
 

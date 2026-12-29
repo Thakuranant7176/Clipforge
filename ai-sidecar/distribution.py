@@ -9,6 +9,7 @@ from urllib.request import Request,build_opener,HTTPRedirectHandler
 from fastapi import APIRouter,HTTPException
 from pydantic import AwareDatetime,Field,model_validator
 import quality_store
+import upload_progress
 import creator_browser
 from editing import PostingDraft
 from quality import Strict
@@ -17,6 +18,10 @@ from browser_session import LocalDraft
 router=APIRouter(prefix='/distribution')
 lock=threading.Lock()
 client=os.environ.get('CLIPFORGE_YOUTUBE_CLIENT_ID','')
+DELETED_CLIENT = ('Google says this OAuth client was deleted (401 deleted_client). Restore it in Google Cloud '
+                  'or select a valid Desktop JSON and sign in again for this channel.')
+ACCESS_DENIED = ('Google sign-in was cancelled or denied. If the app is in testing, add the sign-in email '
+                 'to the project’s test users under Google Auth Platform → Audience.')
 providers=('youtube','instagram','twitch','tiktok')
 
 class Review(Strict):
@@ -114,7 +119,14 @@ def authorize(app=None,route=None):
             raise HTTPException(409,str(exc)) from None
         end=time.monotonic()+180
         while not received and time.monotonic()<end:http.handle_request()
-    if 'code' not in received:raise HTTPException(403,'Sign-in cancelled or expired.')
+    error = received.get('error',[None])[0]
+    if error == 'deleted_client':
+        raise HTTPException(409,DELETED_CLIENT)
+    if error == 'access_denied':
+        raise HTTPException(403,ACCESS_DENIED)
+    if error or not received.get('code'):
+        # Google can show an error without redirecting to the local callback.
+        raise HTTPException(403,'Sign-in did not finish. If Google showed 401 deleted_client, restore the client or choose a valid Desktop JSON. Otherwise try signing in again.')
     fields=dict(client_id=app_id,code=received['code'][0],redirect_uri=redirect,grant_type='authorization_code',code_verifier=verifier)
     if secret:fields['client_secret']=secret
     req=Request('https://oauth2.googleapis.com/token',data=urlencode(fields).encode())
@@ -142,7 +154,7 @@ def upload_video(stream,body,token):
     if (target.scheme!='https' or target.netloc not in ('www.googleapis.com','youtube.googleapis.com')
             or target.path!='/upload/youtube/v3/videos' or not parse_qs(target.query).get('upload_id')):
         raise ValueError('Unexpected upload endpoint')
-    request=Request(url,method='PUT',data=stream,headers={'Authorization':headers['Authorization'],'Content-Type':'video/mp4','Content-Length':headers['X-Upload-Content-Length']})
+    request=Request(url,method='PUT',data=upload_progress.body(stream),headers={'Authorization':headers['Authorization'],'Content-Type':'video/mp4','Content-Length':headers['X-Upload-Content-Length']})
     with opener.open(request,timeout=600) as response:return json.load(response)['id']
 
 class Approval(Strict):

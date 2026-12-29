@@ -350,3 +350,21 @@ body {min-width:0}
   .studio .route-models {grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){.studio .queue-row {transition:none}}
+
+/* A single confirmation for both missing ratings and upload choices. */
+.studio .text-button.cleanup-action {color:var(--danger)}
+.studio dialog.session-cleanup {
+  box-sizing:border-box;width:min(460px,calc(100% - 36px));max-height:90vh;margin:auto;
+  border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);
+  padding:24px;box-shadow:0 20px 70px #0003;overflow:auto;overflow-wrap:anywhere;
+}
+.studio .session-cleanup::backdrop {background:#080c1899}
+.studio .session-cleanup h3 {margin:0;font-size:21px}
+.studio .session-cleanup p {margin:10px 0;font-size:14px;color:var(--helper);line-height:1.5}
+.studio .session-cleanup .cleanup-title {color:var(--text);font-weight:550}
+.studio .cleanup-size {border-block:1px solid var(--line);padding:14px 0;margin:16px 0}
+.studio .cleanup-warnings {border-left:3px solid var(--warning);padding-left:12px;margin-block:16px}
+.studio .cleanup-warnings p {color:var(--warning);margin:3px 0}
+.studio .session-cleanup .button-row {justify-content:flex-end;margin-top:22px}
+.studio .session-cleanup .cleanup-confirm {border:0;background:#a62e31;color:white;font-weight:600;border-radius:8px;padding:10px 16px}
+.studio .session-cleanup .cleanup-confirm:hover:not(:disabled) {background:#8b1e23}

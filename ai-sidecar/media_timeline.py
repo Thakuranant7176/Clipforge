@@ -35,7 +35,7 @@ def _track(streams, kind):
                  not s.get('disposition', {}).get('attached_pic')), None)
 
 
-def track_span(streams, duration, kind):
+def track_span(streams, duration, kind, *, require_track_clock=False):
     """Start and end of the selected track on the common local A/V clock."""
     tracks = [s for k in ('video', 'audio') if (s := _track(streams, k))]
     stream = _track(streams, kind)
@@ -44,8 +44,19 @@ def track_span(streams, duration, kind):
     try:
         starts = [float(s.get('start_time', 0)) for s in tracks]
         start = float(stream.get('start_time', 0)) - min(starts)
-        # Some WebM and fragmented sources expose only a container duration.
-        length = float(stream.get('duration', duration - start))
+        if stream.get('duration') not in (None, 'N/A'):
+            length = float(stream['duration'])
+        elif tag := (stream.get('tags') or {}).get('DURATION'):
+            # FFmpeg Matroska muxers write the last packet end on the PTS
+            # clock. Do not count the track's start offset a second time.
+            hours, minutes, seconds = str(tag).split(':')
+            if not (int(hours) >= 0 and 0 <= int(minutes) < 60 and 0 <= float(seconds) < 60):
+                raise ValueError('Invalid Matroska duration')
+            length = int(hours)*3600 + int(minutes)*60 + float(seconds) - min(starts) - start
+        elif require_track_clock:
+            return None
+        else:
+            length = duration - start
     except (TypeError, ValueError, OverflowError) as exc:
         raise MediaTimingError(f'Invalid {kind} timestamp metadata. Retry with a complete recording.') from exc
     if not all(math.isfinite(t) for t in [*starts, start, length]) or length <= 0:

@@ -17,8 +17,16 @@ def group_column(db,table):
         except sqlite3.OperationalError:
             if not exists():raise
 
+def database_path():
+    return Path(os.environ.get('CLIPFORGE_DB',str(Path.home()/'Movies/ClipForge/clipforge.db')))
+
+def readonly():
+    db=sqlite3.connect(database_path().resolve().as_uri()+'?mode=ro',uri=True,timeout=2,factory=ClosingConnection)
+    db.row_factory=sqlite3.Row
+    return db
+
 def connect():
-    p=Path(os.environ.get('CLIPFORGE_DB',str(Path.home()/'Movies/ClipForge/clipforge.db')))
+    p=database_path()
     p.parent.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(p,timeout=15,factory=ClosingConnection);db.row_factory=sqlite3.Row
     db.executescript('''CREATE TABLE IF NOT EXISTS quality_settings(scope TEXT PRIMARY KEY, config TEXT NOT NULL);
@@ -66,7 +74,7 @@ def add_candidate(record,state,asset=None):
     return key
 
 def candidates():
-    with connect() as db: rows=db.execute('SELECT * FROM quality_candidates ORDER BY created DESC').fetchall()
+    with connect() as db: rows=db.execute("SELECT * FROM quality_candidates WHERE state!='removed' ORDER BY created DESC").fetchall()
     return [dict(r)|{'original':p,'group_id':p.get('group_id')} for r in rows for p in (json.loads(r['original']),)]
 
 def update_candidate(key,state,asset=None,output=None):

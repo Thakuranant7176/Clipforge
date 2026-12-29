@@ -1,4 +1,26 @@
-# ClipForge 0.14.0 for Apple Silicon Macs
+# ClipForge 0.15.6 for Apple Silicon Macs
+
+## Track uploads
+
+Open **Upload → Progress** beside the group tabs. The number on the button counts pending destinations. Choose **All groups** or filter the queue by group. Closing the panel leaves your selected clips and current group in place.
+
+**Upload speed** measures the data ClipForge sends from this Mac, in bytes per second and Mbps. Each direct upload shows bytes sent and a percentage. Transfers fetched by the platform from a hosted link have no local speed reading. At 100% sent the platform may still be processing the file.
+
+**Destinations ready** shows how many destinations in the current batches have finished. A clip sent to two accounts counts twice. **Up next** shows the queue in delivery order with scheduled and retry times. **Social** has the controls for destinations that need attention.
+
+## Clean up one session
+
+In **Activity**, choose **Delete session** beside **Dismiss** or on a skipped source with saved work. Dismiss and Remove leave media on disk. Stop the source and wait for exports and active transfers to finish first.
+
+One dialog shows the total file size, ungraded clips, clips without an upload selection and protected clips. Cancel to finish rating or choosing uploads. Selections count once saved to the upload queue or recorded in upload history. Ticking a box without submitting a choice does not save it.
+
+**Move to Trash** removes the session from Activity, including its saved progress, working files, captured live segments and unselected clips with their generated companions and review footage. The operation keeps original imports, ratings, learning history, selected and uploaded clips, and upload records. It sends no requests to social platforms. The file size is a logical total. Shared disk blocks can reduce the space recovered. Empty Trash in Finder when you are sure. Recovering files from Trash does not restore the queue entry.
+
+If the session changes during confirmation, check the updated counts. ClipForge blocks unsafe paths, custom or renamed outputs it cannot verify, and shared sources. If macOS cannot move a retired folder to Trash, the message gives its location for manual review. An interrupted move before the database update is rolled back on startup.
+
+## Recover a skipped link
+
+Choose **Check again** for a held source or **Use file** for a permitted recording when no clips exist. Both work during other processing. A replacement file keeps the group and starts with uploads off. A successful check returns the link to the queue. YouTube can request verification again at download time.
 
 [Editorial tools and channel research](#editorial-tools-and-channel-research) · [Verification and rollout checklist](CHECKLIST/41_EDITORIAL.md)
 
@@ -10,7 +32,7 @@ This private build is ad hoc signed. It has no Developer ID signature or Apple n
 
 Open **Music** in the sidebar to preview tracks, filter by category, and choose which recordings ClipForge may use. Turn on **Choose music automatically** for new clips. Files stay on your Mac. Add local audio you have permission to use. Keep it in place after import. Use **My clips → Edit → Music** to choose a specific track, adjust timing, preview the mix or select **No music**.
 
-In **Trends**, choose **Refresh trends** to check public YouTube and Instagram Reels references. Background refresh and applying matching ideas to new shorts are independent switches. You can use these without a social login. Optional keyword search needs a YouTube Data API v3 key in Keychain. Public references can guide captions and music timing. Only allowed local tracks can be mixed. See [sources, controls and limits](CHECKLIST/44_MUSIC_TRENDS.md).
+In **Settings → Trends**, choose **Refresh trends** to check public YouTube and Instagram Reels references. Background refresh and applying matching ideas to new shorts are independent switches. You can use these without a social login. Optional keyword search needs a YouTube Data API v3 key in Keychain. Public references can guide captions and music timing. Only allowed local tracks can be mixed. See [sources, controls and limits](CHECKLIST/44_MUSIC_TRENDS.md).
 
 ## Start clipping
 

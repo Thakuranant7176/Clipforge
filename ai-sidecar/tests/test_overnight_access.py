@@ -148,3 +148,13 @@ class OvernightAccess(unittest.TestCase):
         with patch.object(smart,'recording_info',side_effect=during):
             night.check_link(sid)
         self.assertEqual(night.remove(sid)['items'],[])
+
+    def test_held_link_can_rejoin_without_pausing_another_source(self):
+        held=night.add(self.request)['added_id']
+        night.hold(held,'Verification required')
+        other=night.add(self.local,start_now=True)['added_id']
+        night.update(other,state='running')
+        with patch.object(smart,'recording_info',return_value=dict(duration=90)):
+            status=night.check_link(held)
+        self.assertTrue(status['active'])
+        self.assertEqual({r['id']:r['state'] for r in status['items']},{held:'queued',other:'running'})

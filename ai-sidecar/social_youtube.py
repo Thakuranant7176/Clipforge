@@ -17,22 +17,24 @@ MARKER = creator_browser.SUPPORT / 'ClipForge/google-desktop-configured'
 SERVICE = b'com.clipforge.desktop.youtube'
 
 
-def vault(name, action='read', value=None):
+def _keychain(name, action, value, *, instagram=False):
     """Only access this application's own generic password items. No secrets in argv."""
     if name not in ('desktop-client','public-research') and not re.fullmatch('grant-[a-f0-9]{32}', name):
         raise ValueError('Invalid ClipForge grant name')
+    service = b'com.clipforge.desktop.instagram' if instagram else SERVICE
+    platform = 'Instagram' if instagram else 'YouTube'
     key = name.encode()
     sec = c.CDLL('/System/Library/Frameworks/Security.framework/Security')
     cf = c.CDLL('/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation')
-    params = (None, len(SERVICE), SERVICE, len(key), key)
+    params = (None, len(service), service, len(key), key)
     length, data, item = c.c_uint32(), c.c_void_p(), c.c_void_p()
     status = sec.SecKeychainFindGenericPassword(*params, c.byref(length), c.byref(data), c.byref(item))
     try:
         if status not in (0, -25300):
-            raise HTTPException(409, 'Allow ClipForge access to its YouTube items in macOS Keychain.')
+            raise HTTPException(409, f'Allow ClipForge access to its {platform} items in macOS Keychain.')
         if action == 'read':
             if status:
-                raise HTTPException(409, 'YouTube authorization is missing. Connect again in Social.')
+                raise HTTPException(409, f'{platform} authorization is missing. Connect again in Social.')
             return json.loads(c.string_at(data, length.value))
         if action == 'delete':
             status = sec.SecKeychainItemDelete(item) if not status else 0
@@ -45,7 +47,7 @@ def vault(name, action='read', value=None):
         else:
             raise ValueError('Invalid authorization action')
         if status:
-            raise HTTPException(409, 'ClipForge could not update its YouTube item in Keychain.')
+            raise HTTPException(409, f'ClipForge could not update its {platform} item in Keychain.')
     finally:
         if data.value:
             sec.SecKeychainItemFreeContent(None, data)
@@ -53,11 +55,15 @@ def vault(name, action='read', value=None):
             cf.CFRelease(item)
 
 
+def vault(name, action='read', value=None):
+    return _keychain(name,action,value)
+
+
 def configured():
     return bool(distribution.client or MARKER.is_file())
 
 
-def configure():
+def pick_client():
     # A native picker avoids sending Google project configuration through the webview.
     script = 'POSIX path of (choose file with prompt "Select your Google Desktop OAuth client JSON for ClipForge" of type {"public.json"})'
     try:
@@ -66,19 +72,19 @@ def configure():
         if result.returncode:
             raise HTTPException(409, 'Google client selection cancelled.')
         path = Path(result.stdout.rstrip('\n'))
-        if path.stat().st_size > 65536:
+        if not path.is_file() or path.stat().st_size > 65536:
             raise ValueError
         info = json.loads(path.read_text())['installed']
         if not re.fullmatch(r'[\w-]+\.apps\.googleusercontent\.com', info['client_id']):
             raise ValueError
         client = {'client_id': info['client_id']}
-        if info.get('client_secret'):
+        if 'client_secret' in info:
+            if not isinstance(info['client_secret'], str) or not info['client_secret'].strip():
+                raise ValueError
             client['client_secret'] = info['client_secret']
     except (KeyError, OSError, ValueError, TypeError, subprocess.TimeoutExpired):
         raise HTTPException(422, 'Choose the JSON downloaded for a Google Desktop app client.') from None
-    vault('desktop-client', 'write', client)
-    MARKER.parent.mkdir(parents=True, exist_ok=True)
-    MARKER.touch(mode=0o600)
+    return client
 
 
 def app():
@@ -100,37 +106,94 @@ def api(resource, token, **query):
 
 
 def channel(token):
-    matches = api('channels', token, part='id,snippet', mine='true', maxResults=2)
+    try:
+        matches = api('channels', token, part='id,snippet', mine='true', maxResults=2)
+    except HTTPError as exc:
+        if exc.code == 403:
+            raise HTTPException(403,'YouTube could not verify the channel. Check YouTube Data API v3, quota and read access for this Google client.') from None
+        if exc.code == 401:
+            raise HTTPException(409,'YouTube rejected the sign-in. Reconnect the channel and grant read and upload access.') from None
+        raise
     if len(matches) != 1 or not re.fullmatch(r'UC[\w-]{22}', matches[0]['id']):
         raise HTTPException(409, 'Choose one YouTube channel during sign-in and try again.')
     return matches[0]['id'], matches[0]['snippet']['title']
 
 
-def authorize(route):
-    config = app()
-    grant = distribution.authorize(config, route)
+def grant_client(grant):
+    # Legacy Keychain entries contain only client_id and refresh_token.
+    # A changed default must never receive another client's refresh token.
+    config = grant['desktop'] if 'desktop' in grant else app()
+    if not isinstance(config, dict) or not grant.get('client_id') or config.get('client_id') != grant['client_id']:
+        raise HTTPException(409, 'Google client changed. Reconnect this channel with its Desktop JSON.')
+    return {k:config[k] for k in ('client_id','client_secret') if k in config}
+
+
+def oauth_error(exc):
+    # Never pass the response body or request headers through to logs or UI.
+    if exc.code not in (400,401,403):
+        raise exc
+    try:
+        payload = json.loads(exc.read(16384))
+        code = payload.get('error') if isinstance(payload,dict) else None
+    except (OSError, ValueError):
+        code = None
+    if code == 'deleted_client':
+        raise HTTPException(409, distribution.DELETED_CLIENT) from None
+    if code in ('invalid_client','disabled_client','unauthorized_client'):
+        raise HTTPException(409, 'Google rejected this OAuth client. Check Google Cloud and reconnect this channel with a valid Desktop JSON.') from None
+    if code == 'access_denied':
+        raise HTTPException(403, distribution.ACCESS_DENIED) from None
+    if code == 'invalid_grant':
+        raise HTTPException(409, 'Google access expired or was revoked. Reconnect this channel in Social.') from None
+    raise HTTPException(409, 'Google could not authorize this channel. Check the OAuth client and reconnect in Social.') from None
+
+
+def authorize(route, source='default', account_id=None):
+    if source == 'file':
+        config = pick_client()
+    elif source == 'saved':
+        if not account_id:
+            raise HTTPException(422,'Choose the channel to reconnect.')
+        config = grant_client(vault('grant-' + account_id))
+    else:
+        config = app()
+    try:
+        grant = distribution.authorize(config, route)
+    except HTTPError as exc:
+        oauth_error(exc)
     if not grant.get('refresh_token'):
         raise HTTPException(409, 'Google did not grant offline access. Reconnect the channel.')
     ident, name = channel(grant['access_token'])
-    return ident, name, dict(client_id=config['client_id'], refresh_token=grant['refresh_token'])
+    # Store only after the server has checked the group and expected channel ID.
+    # Each Keychain write is atomic and removal deletes the entire credential.
+    return ident, name, dict(client_id=config['client_id'], desktop=config,
+                             refresh_token=grant['refresh_token'], channel=ident)
 
 
 def token(account):
-    config = app()
     grant = vault('grant-' + account['id'])
-    if config['client_id'] != grant['client_id']:
-        raise HTTPException(409, 'Google client changed. Reconnect the channel.')
+    if grant.get('channel', account['channel']) != account['channel']:
+        raise HTTPException(409, 'YouTube channel mismatch. Reconnect the original channel.')
+    config = grant_client(grant)
     fields = dict(config, refresh_token=grant['refresh_token'], grant_type='refresh_token')
     request = Request('https://oauth2.googleapis.com/token', data=urlencode(fields).encode())
     try:
         with build_opener(distribution.NoRedirect()).open(request, timeout=25) as response:
             access = json.load(response)['access_token']
     except HTTPError as exc:
-        if exc.code in (400,401,403):
-            raise HTTPException(409,'Google access expired or was revoked. Reconnect this channel in Social.') from None
-        raise
-    if channel(access)[0] != account['channel']:
+        oauth_error(exc)
+    channel_id, title = channel(access)
+    if channel_id != account['channel']:
         raise HTTPException(409, 'YouTube channel mismatch. Reconnect the original channel.')
+    if isinstance(title,str) and title.strip() and title != account['name']:
+        import social
+        with social.lock, social.connect() as db:
+            current = social.accounts(db, [account['id']])[0]
+            social.check_youtube_account(db, current, account['group_id'])
+            if current['channel'] != channel_id or current['route'] != account['route']:
+                raise HTTPException(409, 'The YouTube connection changed. Check it again in Social.')
+            db.execute('UPDATE social_accounts SET name=? WHERE id=? AND name=?',
+                       (title, account['id'], account['name']))
     return access
 
 

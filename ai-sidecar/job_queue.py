@@ -30,6 +30,8 @@ def enqueue(kind,payload,priority=0):
   payload=dict(payload,group_id=payload['record']['group_id'])
  raw=json.dumps(payload,sort_keys=True,allow_nan=False);fingerprint=hashlib.sha256((kind+raw).encode()).hexdigest()
  with guard,connect() as db:
+  if kind=='render' and db.execute("SELECT 1 FROM quality_candidates WHERE id=? AND state='removed'",(payload.get('candidate_id'),)).fetchone():
+   raise HTTPException(409,'This session was removed. Refresh My clips.')
   old=db.execute("SELECT id FROM pipeline_jobs WHERE fingerprint=? AND state IN ('queued','running')",(fingerprint,)).fetchone()
   if old:return {'id':old['id'],'existing':True}
   count=db.execute("SELECT COUNT(*) FROM pipeline_jobs WHERE state IN ('queued','running')").fetchone()[0]

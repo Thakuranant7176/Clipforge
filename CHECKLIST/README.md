@@ -1,5 +1,9 @@
 # CHECKLIST - project memory index
 
+[0.15.6 Upload progress](54_UPLOAD_PROGRESS.md)
+
+[0.15.5 Session cleanup and recorded video recovery](53_SESSION_CLEANUP.md)
+
 [0.14.0 Music, Trends and verification](44_MUSIC_TRENDS.md)
 
 [0.13.0 music settings, acquisition list, research methods and open tests](43_MUSIC.md)

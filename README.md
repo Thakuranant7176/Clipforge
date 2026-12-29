@@ -20,13 +20,17 @@ Choose **By source** for automatic processing. **Fast** uses lighter models and 
 
 Choose a creator browser in **Settings → Creator browser**. With [Safari work profiles](MAC_SETUP.md#safari-work-windows), paste the copied link into the indicated work window and check the active channel. In **Settings → Models**, choose transcription, audio events, vision and clip selection for each processing mode. Use **Settings** to choose System, Light or Dark appearance.
 
-**Social → Groups** keeps each brand’s accounts, browser profile, title style, hashtags and output folder together. Create a group and connect its accounts. When adding a source, choose **Content group → Upload after rendering** and select destinations. YouTube supports private uploads after sign-in. Instagram and Twitch open for manual upload. Review the results in **Social → Uploads & performance**. YouTube counts refresh every two days when connected. Other accounts use manual counts.
+**Social → Groups** keeps each brand’s accounts, browser profile, title style, hashtags and output folder together. Create a group and connect its accounts. When adding a source, choose **Content group → Upload after rendering** and select destinations. YouTube uploads are private. Instagram supports direct transfer or a hosted file depending on the connection. Manual destinations open in your browser.
+
+In **Upload**, select finished clips by group. Open [Progress](MAC_SETUP.md#track-uploads) beside the group tabs to see transfer speed, percentage sent, processing status and the scheduled queue. Review the results in **Social → Uploads & performance**.
 
 ## Organize clips and personalize results
 
 Choose a category under the source link or leave **Auto Detect** selected. **+ Other** adds a category with its own content style. In **My clips**, search, filter, recategorize or rate clips from 1 to 10. Add a note before rating if you want to record what worked. Ratings stay local. To compare a new ranking and caption preference against held-out recordings, opt in under **Settings → Learn from my ratings**. You control when to apply or undo a version.
 
 Optional cleanup waits for a rating of the exact export and confirmed posting on every selected account. A verified private upload is insufficient. Select **Keep local** before the last condition is met to keep an export.
+
+For manual cleanup, choose [Activity → Delete session](MAC_SETUP.md#clean-up-one-session). Check the storage estimate and warnings about unrated or unselected clips before confirming. This keeps original imports, ratings, upload records and selected or uploaded clips.
 
 ## Framing by content
 

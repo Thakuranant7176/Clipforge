@@ -3,6 +3,7 @@ from model_lab import capture_guard
 import csv
 import pipeline,scheduler,inference
 import recording_cache
+import session_cleanup
 import hashlib
 import json
 import math
@@ -683,18 +684,19 @@ def _run_download(job, args, timeout=900, folder=None):
             job.pop('download_process',None)
 
 
-def recording_end(job,start,end,actual,streams):
-    """Some platforms report the ceiling of the exact replay duration.
+def recording_end(job,start,end,actual,streams,*,whole_file=False):
+    """Resolve whole-second platform metadata against independent track clocks.
 
-    Only the last range ending at that advertised integer may be shortened,
-    with both decoded tracks present and ending together. Never move a word
-    or accept an interior short transfer as a new clock origin.
+    Only an ID-checked whole download can extend the advertised end. A
+    requested excerpt may never grow beyond its selected range.
     """
     from media_timeline import track_span
     if (job.get('source_kind')!='video' or (job.get('video_info') or {}).get('duration')!=end
-            or not float(end).is_integer() or not 0<actual<end-start or math.ceil(start+actual)!=end):
+            or not float(end).is_integer() or not 0 < actual
+            or not 0 < abs(start+actual-end) < 1
+            or (start+actual>end and not (whole_file and start==0))):
         return end
-    spans=[track_span(streams,actual,k) for k in ('audio','video')]
+    spans=[track_span(streams,actual,k,require_track_clock=True) for k in ('audio','video')]
     if any(span is None or span[0]>.05 or abs(span[1]-actual)>.05 for span in spans):
         return end
     return start+actual
@@ -745,6 +747,14 @@ def download_part(job,start,end):
 
 
 def work(job):
+    job['worker_active'] = True
+    try:
+        _work(job)
+    finally:
+        job.pop('worker_active', None)
+
+
+def _work(job):
     import recorded_analysis, research
     research.wake.set()
     job['failure_stage']=None
@@ -774,6 +784,12 @@ def work(job):
             if job['source_kind']=='video':
                 try:
                     recording_cache.prepare(job)
+                    measured=job['cached_recording']['end']
+                    duration=min(measured,job['end_seconds']) if job.get('end_seconds') is not None else measured
+                    if duration<=offset:
+                        raise ValueError('Selected range starts after the available recording.')
+                    job['total_seconds']=duration-offset
+                    checkpoint(job)
                 except live.StreamAccessError as exc:
                     # Old range-based sessions can still index saved parts or
                     # review an entire timeline without any further requests.
@@ -994,6 +1010,16 @@ def begin_source(request:Request,batch_id=None):
 def sessions(storage_root: str | None = None):
     recover_jobs(storage_root)
     with lock: return [view(j) for j in jobs.values() if not j.get('dismissed')]
+
+
+@router.get('/{sid}/cleanup')
+def cleanup_preview(sid: str):
+    return session_cleanup.cleanup(sid)
+
+
+@router.post('/{sid}/cleanup')
+def cleanup_session(sid: str, body: session_cleanup.Confirmation):
+    return session_cleanup.cleanup(sid,body)
 
 
 @router.post('/{sid}/check-link')

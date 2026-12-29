@@ -1,5 +1,9 @@
 # ClipForge upgrade
 
+[0.15.6 Upload progress and verification](CHECKLIST/54_UPLOAD_PROGRESS.md)
+
+[0.15.5 Session cleanup, recovery and verification](CHECKLIST/53_SESSION_CLEANUP.md)
+
 [0.12.0 editorial tools, verification and pending installation](CHECKLIST/41_EDITORIAL.md)
 
 See [ClipForge 0.10.0 verification and remaining checks](CHECKLIST/37_FULL_VIDEO.md) for the current Mac build, media recovery, editing controls and continuous Highlights.

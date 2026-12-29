@@ -167,6 +167,18 @@ class FixtureChecks(unittest.TestCase):
 
 
 class ReplayEndClock(unittest.TestCase):
+    def test_floor_needs_verified_whole_file_and_two_measured_tracks(self):
+        job=dict(source_kind='video',video_info={'duration':914})
+        tracks=[dict(codec_type=k,tags={'DURATION':'00:15:14.'+fraction},start_time='0.0')
+                for k,fraction in [('video','346000000'),('audio','355000000')]]
+        self.assertEqual(smart.recording_end(job,0,914,914.355,tracks,whole_file=True),914.355)
+        self.assertEqual(smart.recording_end(job,0,914,914.355,tracks),914)
+        for bad in [tracks[:1], [tracks[0],dict(codec_type='audio')],
+                    [dict(tracks[0],duration=913),tracks[1]]]:
+            self.assertEqual(smart.recording_end(job,0,914,914.355,bad,whole_file=True),914)
+        for actual in [912,915,float('nan'),float('inf')]:
+            self.assertEqual(smart.recording_end(job,0,914,actual,tracks,whole_file=True),914)
+
     def test_only_complete_final_tracks_can_correct_integer_metadata(self):
         job=dict(source_kind='video',video_info={'duration':3960})
         tracks=[dict(codec_type='video',duration=119.75),dict(codec_type='audio',duration=119.745312)]

@@ -20,10 +20,15 @@ import content_groups as groups
 from quality import Strict
 import quality_store as store
 import social_youtube as youtube
+import social_instagram as instagram
+import library_uploads as library
+import upload_progress
 from social_text import NAMES
 
 router = APIRouter(prefix='/social')
 router.include_router(groups.router)
+router.include_router(instagram.router)
+router.include_router(library.router)
 lock = groups.lock
 auth_lock = threading.Lock()
 stop = threading.Event()
@@ -53,7 +58,7 @@ CREATE INDEX IF NOT EXISTS social_due ON social_deliveries(state,due);
 
 def connect():
     db = store.connect()
-    db.executescript(SCHEMA)
+    db.executescript(SCHEMA + library.SCHEMA)
     groups.migrate(db)
     return db
 
@@ -80,9 +85,14 @@ class Account(Strict):
     folder: str | None = None
 
 
-class SignIn(Strict):
+class BrowserRoute(Strict):
     group_id: str | None = None
     folder: str | None = None
+
+
+class SignIn(BrowserRoute):
+    client_source: Literal['default','file','saved'] = 'default'
+    reconnect_id: str | None = Field(None, pattern=r'^[a-f0-9]{32}$')
 
 
 def binding(folder):
@@ -105,7 +115,9 @@ def account_route(item):
 
 
 def present(item):
-    return dict(id=item['id'], group_id=item['group_id'],username=item['username'],provider=item['provider'], name=item['name'], channel=item['channel'],
+    return dict(id=item['id'], ig_id=item['ig_id'], ig_checked=item['ig_checked'], group_id=item['group_id'],username=item['username'],provider=item['provider'], name=item['name'], channel=item['channel'],
+                ig_status=instagram.connection(item),ig_method=item['ig_method'],ig_auto=bool(item['ig_auto']),
+                ig_expires_at=item['ig_expires_at'],ig_uploaded_at=item['ig_uploaded_at'],ig_renew_failed=bool(item['ig_renew_failed']),
                 browser=browser._label(json.loads(item['route'])), active=bool(item['active']))
 
 
@@ -171,8 +183,9 @@ def exclusive():
 
 
 @router.post('/youtube/console/{page}')
-def console(page: Literal['api','clients'], item: SignIn):
+def console(page: Literal['api','clients','audience'], item: BrowserRoute):
     url = {'api':'https://console.cloud.google.com/apis/library/youtube.googleapis.com',
+           'audience':'https://console.cloud.google.com/auth/audience',
            'clients':'https://console.cloud.google.com/auth/clients'}[page]
     try:
         return browser._launch(url,route=account_route(item))
@@ -180,48 +193,75 @@ def console(page: Literal['api','clients'], item: SignIn):
         raise HTTPException(409,str(exc)) from None
 
 
-@router.post('/youtube/setup')
-def setup_youtube():
+def check_youtube_account(db, row, group_id):
+    if row['provider'] != 'youtube' or not row['channel']:
+        raise HTTPException(409,'Select a connected YouTube channel.')
+    groups.check_account(db,row,group_id)
+
+
+@router.post('/accounts/{key}/youtube/check')
+def check_youtube(key: str):
     with exclusive():
-        if youtube.distribution.client:
-            raise HTTPException(409, 'This installation already provides a YouTube client.')
-        youtube.configure()
-    return {'configured': True}
+        with connect() as db:
+            row = accounts(db,[key])[0]
+            check_youtube_account(db,row,row['group_id'])
+        # Refresh and verify mine=true. No upload, publication or queue change.
+        youtube.token(row)
+        with connect() as db:
+            current=accounts(db,[key])[0]
+            check_youtube_account(db,current,row['group_id'])
+            if current['channel']!=row['channel']:
+                raise HTTPException(409,'The YouTube connection changed. Check it again.')
+            return {'channel':current['channel'],'name':current['name']}
 
 
 @router.post('/youtube/connect')
 def link(item: SignIn):
     with exclusive():
         route = account_route(item)
-        channel, name, grant = youtube.authorize(route)
+        if item.client_source == 'file' and youtube.distribution.client:
+            raise HTTPException(409,'This installation manages its Google client.')
+        if item.reconnect_id:
+            with connect() as db:
+                target = accounts(db,[item.reconnect_id])[0]
+                check_youtube_account(db,target,item.group_id)
+        channel, name, grant = youtube.authorize(route,item.client_source,item.reconnect_id)
+        if item.reconnect_id and target['channel'] != channel:
+            raise HTTPException(409,'You selected a different YouTube channel. Sign in again and choose '+target['name']+'. The original connection is unchanged.')
         with lock, connect() as db:
             if item.group_id is not None and groups.route_for(db,item.group_id)!=route:
                 raise HTTPException(409,'Browser changed. Sign in again.')
-            old = db.execute('SELECT * FROM social_accounts WHERE channel=?', (channel,)).fetchone()
+            old = db.execute("SELECT * FROM social_accounts WHERE provider='youtube' AND channel=?", (channel,)).fetchone()
+            if item.reconnect_id and (not old or not old['active'] or old['id']!=item.reconnect_id):
+                raise HTTPException(409,'The connection changed. Refresh this group and try again.')
             if old and old['group_id']!=item.group_id:
                 if old['active']:
                     raise HTTPException(409,'That YouTube channel is already linked to a different group.')
                 db.execute('UPDATE social_accounts SET channel=NULL WHERE id=?',(old['id'],))
                 old=None
+            if old and old['active'] and not item.reconnect_id and item.client_source=='file':
+                raise HTTPException(409,'This channel is already linked. Use Reconnect on the saved channel to change its client.')
             key = old['id'] if old else uuid.uuid4().hex
-            youtube.vault('grant-' + key, 'write', grant)
             db.execute("""INSERT INTO social_accounts(id,provider,name,channel,route,active,created,group_id) VALUES(?,?,?,?,?,1,?,?)
                 ON CONFLICT(id) DO UPDATE SET name=excluded.name,route=excluded.route,active=1""",
                 (key, 'youtube', name, channel, json.dumps(route), time.time(),item.group_id))
-        return {'id':key}
+            youtube.vault('grant-' + key, 'write', grant)
+        return {'id':key,'name':name,'channel':channel}
 
 
 @router.delete('/accounts/{key}')
 def remove(key: str):
     with exclusive(), lock, connect() as db:
         row = accounts(db, [key])[0]
-        if db.execute("SELECT 1 FROM social_deliveries WHERE account=? AND state='sending'", (key,)).fetchone():
+        if db.execute("SELECT 1 FROM social_deliveries WHERE account=? AND state IN ('sending','ig_sending','ig_polling','ig_publishing')", (key,)).fetchone():
             raise HTTPException(409, 'Wait for this transfer to finish.')
         if row['channel']:
             youtube.vault('grant-' + key, 'delete')
-        db.execute('UPDATE social_accounts SET active=0 WHERE id=?', (key,))
+        if row['ig_id']:
+            instagram.vault(key,'delete')
+        db.execute('UPDATE social_accounts SET active=0,ig_id=NULL,ig_page=NULL,ig_checked=NULL WHERE id=?', (key,))
         db.execute("""UPDATE social_deliveries SET state='paused',detail='Account removed. Local file kept.'
-                      WHERE account=? AND state IN ('queued','checking','manual','failed')""", (key,))
+                      WHERE account=? AND state IN ('queued','checking','manual','failed','ig_queued','ig_processing','ig_ready')""", (key,))
     return {'removed':True}
 
 
@@ -265,22 +305,34 @@ def plan_source(request, sid, resume=False):
                     or bool(existing['cleanup']) != cleanup):
                 raise HTTPException(409, 'Social choices changed. Please requeue this recording.')
             return json.loads(existing['brand'] or 'null')
+    # Never promote an older manual queue entry when a grant is connected later.
+    ig_grants = {r['id']:r['ig_id'] for r in selected if r['provider']=='instagram' and r['ig_id']}
+    if any(r['id'] in ig_grants and (not r['ig_auto'] or instagram.connection(r)!='connected'
+           or r['ig_method']=='instagram') for r in selected):
+        raise HTTPException(409,'Check the Instagram connection and enable automatic uploads in Social, or use Upload after export.')
     direct = [r['name'] + ' (' + r['channel'] + ')' for r in selected if r['channel']]
-    if direct:
+    if ig_grants or direct:
         from urllib.parse import urlsplit
         url = urlsplit(request.url)
-        title = Path(request.url).name if request.source_kind == 'local' else url.hostname + url.path
+        title = Path(request.url).name if request.source_kind == 'local' else (url.hostname or '') + url.path
         if url.path == '/watch':
             from urllib.parse import parse_qs
             title += ' ' + parse_qs(url.query).get('v',[''])[0]
+    if ig_grants:
+        handles=', '.join('@'+r['username'] for r in selected if r['id'] in ig_grants)
+        confirm('Upload Reels for review', f"Send the first final export of each clip from {title[:180]} to {handles} in {brand['name']}?\n\nThese uploads expire in 24 hours. Review in ClipForge. Nothing will be published automatically.")
+    if direct:
         confirm('Private YouTube uploads', 'Send the first final version of each clip from ' + title[:180] +
                 ' to these YouTube channels as private videos?\n\n' + '\n'.join(direct) +
                 '\n\nNo public posting.' + (' Remove local exports only after posting is confirmed everywhere and you rate each clip.' if cleanup else ' Keep local exports.'))
     with connect() as db:
         if gid is not None:groups.require(db,gid)
-        for row in accounts(db,ids) if ids else []:groups.check_account(db,row,gid)
-        db.execute('INSERT INTO social_plans(session,source,accounts,cleanup,group_id,brand) VALUES(?,?,?,?,?,?)',
-                   (sid,source,json.dumps(ids),int(cleanup),gid,json.dumps(brand)))
+        for row in accounts(db,ids) if ids else []:
+            groups.check_account(db,row,gid)
+            if row['ig_id']!=ig_grants.get(row['id']) or (row['ig_id'] and (not row['ig_auto'] or instagram.connection(row)!='connected')):
+                raise HTTPException(409,'Instagram connection changed. Select your destinations again.')
+        db.execute('INSERT INTO social_plans(session,source,accounts,cleanup,group_id,brand,ig_grants) VALUES(?,?,?,?,?,?,?)',
+                   (sid,source,json.dumps(ids),int(cleanup),gid,json.dumps(brand),json.dumps(ig_grants)))
     return brand
 
 
@@ -314,30 +366,41 @@ def stage(db, candidate, path, bundle):
         return
     for key in json.loads(plan['accounts']):
         account = db.execute('SELECT * FROM social_accounts WHERE id=?', (key,)).fetchone()
-        state = 'queued' if account and account['channel'] else 'manual'
+        ig_owner=json.loads(plan['ig_grants'] or '{}').get(key)
+        state = 'ig_queued' if ig_owner else 'queued' if account and account['channel'] else 'manual'
         detail=''
         if not account or not account['active']:
             state = 'paused'
             detail='The selected account is disconnected. Local copy kept.'
-        if mismatch or (account and account['group_id']!=gid):
+        if mismatch or (account and (account['group_id']!=gid or (ig_owner and ig_owner!=account['ig_id']))):
             state = 'blocked'
-        db.execute('INSERT INTO social_deliveries(clip,account,state,detail,group_id) VALUES(?,?,?,?,?)',
-                   (candidate,key,state,'Source changed. Upload blocked and local files kept.' if state=='blocked' else detail,gid))
+        db.execute('INSERT INTO social_deliveries(clip,account,state,detail,group_id,ig_owner) VALUES(?,?,?,?,?,?)',
+                   (candidate,key,state,'Source or account changed. Local files kept.' if state=='blocked' else detail,gid,ig_owner))
 
 
 @router.get('')
 def overview():
     with connect() as db:
         rows = db.execute("""SELECT e.id,e.group_id,a.username,e.path,e.posts,e.cleanup,e.state AS export_state,e.detail AS storage,
-                   d.account,d.state,d.detail,d.remote,d.posted,d.checked,d.metrics_error,a.provider,a.name,a.channel,a.active,
+                   d.account,d.state,d.detail,d.ig_owner,d.ig_expires,d.ig_container,d.remote,d.posted,d.checked,d.metrics_error,a.provider,a.name,a.channel,a.active,
+                   d.due,d.attempts,d.ig_permalink,la.scheduled,la.created AS approved_at,
                    (SELECT rating FROM clip_ratings WHERE clip=e.id AND export_path=e.path ORDER BY id DESC LIMIT 1) AS rating,
                    (SELECT values_json FROM social_samples m WHERE m.clip=e.id AND m.account=d.account AND m.group_id IS e.group_id ORDER BY m.id DESC LIMIT 1) AS metrics,
                    (SELECT created FROM social_samples m WHERE m.clip=e.id AND m.account=d.account AND m.group_id IS e.group_id ORDER BY m.id DESC LIMIT 1) AS sampled
                    FROM social_exports e JOIN social_deliveries d ON e.id=d.clip
                    JOIN social_accounts a ON d.account=a.id
+                   LEFT JOIN library_approvals la ON la.clip=d.clip AND la.account=d.account
                    WHERE e.state!='prepared' AND e.group_id IS d.group_id AND a.group_id IS e.group_id ORDER BY e.created DESC, a.provider, a.created""").fetchall()
     return [dict(r) | {'metrics':json.loads(r['metrics'] or '{}'),'posts':json.loads(r['posts'])[r['provider']],
                        'path': None if r['export_state']=='cleared' else r['path']} for r in rows]
+
+
+@router.get('/progress')
+def progress():
+    # Startup initializes Social. Poll without running migrations or waiting
+    # for the account lock during a transfer.
+    with store.readonly() as db:
+        return upload_progress.snapshot(db)
 
 
 def delivery(db, clip, account):
@@ -379,6 +442,15 @@ def retry(clip: str, account: str):
         item = delivery(db, clip, account)
         row = accounts(db,[account])[0]
         groups.check_account(db,row,item['group_id'])
+        approved=library.approval(db,clip,account)
+        if approved and approved['scheduled']>time.time():
+            raise HTTPException(409,'This transfer is scheduled for later. Retry at the selected time.')
+        if item['ig_owner']:
+            if item['state'] not in ('failed','paused','ig_expired'):
+                raise HTTPException(409,'This upload is not awaiting a retry.')
+            instagram.retry(db,item)
+            wake.set()
+            return {'ok':True}
         if item['state'] not in ('failed','uncertain','paused') or item['export_state']!='ready':
             raise HTTPException(409, 'Only a stopped transfer can be retried.')
         if item['state']=='uncertain' and not item['remote']:
@@ -398,6 +470,8 @@ def manual(clip: str, account: str):
             groups.check_account(db,row,item['group_id'])
             if row['channel']:
                 raise HTTPException(409,'Use YouTube processing verification for this channel.')
+    if item['ig_owner']:
+        raise HTTPException(409,'Temporary Instagram containers cannot be confirmed as saved copies.')
     if item['export_state']!='ready' or item['state'] not in ('manual','uncertain','paused','failed'):
         raise HTTPException(409, 'Check the current delivery status.')
     title = json.loads(item['posts'])['youtube']['title']
@@ -503,6 +577,9 @@ def process(clip, key):
             return
         if item['state'] not in ('queued','checking') or item['export_state']!='ready':
             return
+        approved=library.approval(db,clip,key)
+        if approved and max(approved['scheduled'],item['due'])>time.time():
+            return
         account = db.execute('SELECT * FROM social_accounts WHERE id=?',(key,)).fetchone()
         try:
             groups.check_account(db,account,item['group_id'])
@@ -513,7 +590,7 @@ def process(clip, key):
         if not account['channel'] or account['provider'] != 'youtube':
             update(db,clip,key,'paused','Reconnect the original channel.')
             return
-        if not item['remote']:
+        if not item['remote'] and not approved:
             import editorial
             editorial.refresh_delivery(db,clip,item['path'],item['group_id'])
             item=delivery(db,clip,key)
@@ -531,7 +608,8 @@ def process(clip, key):
                 if stop.is_set():
                     raise HTTPException(409, 'ClipForge closed before transfer. Retry when ready.')
                 dispatched = True
-                remote = youtube.send(stream, json.loads(item['posts'])['youtube'], access)
+                with upload_progress.monitor(clip,key,stream):
+                    remote = youtube.send(stream, json.loads(item['posts'])['youtube'], access)
             with connect() as db:
                 update(db,clip,key,'checking','Waiting for YouTube processing.',remote=remote)
         done = youtube.verified(remote,account,access)
@@ -566,6 +644,8 @@ def process(clip, key):
 
 
 def check_owner(db,clip,key,item):
+    if library.check_owner(db,clip,key,item):
+        return True
     owner=db.execute("""SELECT c.group_id, c.output, p.accounts, p.brand, p.source,
                    json_extract(c.original,'$.source') AS url FROM quality_candidates c
                    JOIN social_plans p ON p.session=c.session_id AND p.group_id=c.group_id
@@ -601,9 +681,11 @@ def open_manual(clip,key):
 
 def tick():
     with connect() as db:
-        pending = db.execute("""SELECT d.clip,d.account FROM social_deliveries d
+        db.execute("""UPDATE social_deliveries SET state='ig_expired',detail='Unpublished upload expired. Local export kept.'
+                   WHERE state='ig_ready' AND ig_expires<=?""",(time.time(),))
+        pending = db.execute("""SELECT d.clip,d.account,d.ig_owner FROM social_deliveries d
             JOIN social_exports e ON e.id=d.clip WHERE e.state='ready' AND
-            d.state IN ('queued','checking') AND due<=? ORDER BY due,e.created LIMIT 1""",(time.time(),)).fetchone()
+            d.state IN ('queued','checking','ig_queued','ig_processing') AND due<=? ORDER BY due,d.rowid LIMIT 1""",(time.time(),)).fetchone()
         manual_job = db.execute("""SELECT d.clip,d.account FROM social_deliveries d
             JOIN social_exports e ON e.id=d.clip WHERE e.state='ready' AND d.group_id IS NOT NULL
             AND d.state='manual' AND d.opened=0 ORDER BY e.created LIMIT 1""").fetchone()
@@ -616,16 +698,26 @@ def tick():
         open_manual(*manual_job)
         return True
     if pending:
-        process(*pending)
+        (instagram.process if pending[2] else process)(pending[0],pending[1])
         return True
     return False
 
 
 def run():
+    maintenance_at=0
     while not stop.is_set():
         try:
             if tick():
                 continue
+            if time.monotonic()>=maintenance_at:
+                maintenance_at=time.monotonic()+60
+                with connect() as db:
+                    link=db.execute("""SELECT d.clip,d.account FROM social_deliveries d
+                       JOIN social_accounts a ON a.id=d.account WHERE d.ig_link_due<=?
+                       AND d.ig_link_tries<6 AND d.ig_permalink IS NULL AND d.remote IS NOT NULL
+                       AND a.active=1 AND a.ig_status='connected' AND d.state='confirmed' LIMIT 1""",(time.time(),)).fetchone()
+                if link:instagram.sync_link(*link)
+                instagram.maintain()
         except Exception as exc:
             logger.error('Social delivery stalled (%s). Retaining local files.',type(exc).__name__)
         wake.wait(6)
@@ -639,6 +731,12 @@ def start():
     with connect() as db:
         db.execute("""UPDATE social_deliveries SET state='uncertain',
             detail='Interrupted upload. Check Studio before retrying.' WHERE state='sending'""")
+        db.execute("""UPDATE social_deliveries SET state='ig_processing',due=?,
+             detail='Checking saved Meta receipt after restart.'
+             WHERE state IN ('ig_sending','ig_polling','ig_publishing') AND ig_container IS NOT NULL""",(time.time()+60,))
+        db.execute("""UPDATE social_deliveries SET state='failed',detail=CASE WHEN ig_attempted=1
+             THEN 'Container unconfirmed. Wait 24 hours before requesting another transfer.' ELSE 'Interrupted before transfer. Retry the upload.' END
+             WHERE state='ig_sending' AND ig_container IS NULL""")
     stop.clear()
     worker = threading.Thread(target=run,daemon=True,name='clipforge-social')
     worker.start()

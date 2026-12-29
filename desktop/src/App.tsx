@@ -3,6 +3,7 @@ import Creative from './Creative';
 import LocalModels from './LocalModels';
 import CreatorBrowser from './CreatorBrowser';
 import Social from './Social';
+import Upload from './Upload';
 import ExpertSettings from './ExpertSettings';
 import ModelSetup, {useSetup} from "./ModelSetup";
 import StudioClips from './StudioClips';
@@ -49,7 +50,7 @@ import {motion} from 'motion/react';
 import {LearningPanel} from './Preferences';
 import {Icon,Mark} from "./StudioIcons";
 
-type Tab = "Models" | "Model Lab" | "System Health" | "Processing Queue" | "Quality Control" | "Dashboard" | "Stream Monitor" | "Region Studio" | "Clip Library" | "Social" | "Music" | "Trends" | "Settings";
+type Tab = "Models" | "Model Lab" | "System Health" | "Processing Queue" | "Quality Control" | "Dashboard" | "Stream Monitor" | "Region Studio" | "Clip Library" | "Social" | "Music" | "Upload" | "Trends" | "Settings";
 
 interface RustMediaMetadata {
   path: string;
@@ -171,9 +172,9 @@ interface DbWorkspaceResponse {
 }
 
 const WORKSPACE_STORAGE_KEY = "clipforge-workspace-v1";
-const mainTabs: Tab[] = ["Dashboard", "Clip Library", "Processing Queue", "Music", "Trends", "Social", "Settings"];
+const mainTabs = ["Dashboard", "Clip Library", "Processing Queue", "Music", "Upload", "Social", "Settings"] as const satisfies readonly Tab[];
 const advancedTabs: Tab[] = ["Stream Monitor", "Region Studio", "Quality Control", "Model Lab", "System Health"];
-const tabNames: Record<Tab,string> = {Models:"Models",Dashboard:"Create", "Clip Library":"My clips", "Processing Queue":"Activity", Music:"Music", Trends:"Trends", Social:"Social", Settings:"Settings", "Stream Monitor":"Manual workspace", "Region Studio":"Saved camera areas", "Quality Control":"Highlight selection", "Model Lab":"Model Lab", "System Health":"System & storage"};
+const tabNames: Record<Tab,string> = {Models:"Models",Dashboard:"Create", "Clip Library":"My clips", "Processing Queue":"Activity", Music:"Music", Upload:"Upload", Trends:"Trends", Social:"Social", Settings:"Settings", "Stream Monitor":"Manual workspace", "Region Studio":"Saved camera areas", "Quality Control":"Highlight selection", "Model Lab":"Model Lab", "System Health":"System & storage"};
 
 const readWorkspace = (): WorkspaceState => {
   const fallback = initialWorkspace();
@@ -1137,8 +1138,8 @@ function App() {
     }
   };
 
-  const mainIcons = {Dashboard:'home', 'Clip Library':'clips', 'Processing Queue':'activity', Music:'music', Trends:'trends', Social:'social', Settings:'settings'} as const;
-  const settingsPage = tab === 'Models' || advancedTabs.includes(tab);
+  const mainIcons = {Dashboard:'home', 'Clip Library':'clips', 'Processing Queue':'activity', Music:'music', Upload:'upload', Social:'social', Settings:'settings'} as const;
+  const settingsPage = tab === 'Models' || tab === 'Trends' || advancedTabs.includes(tab);
   const activeTab = settingsPage ? 'Settings' : tab;
   const [libraryFilter,setLibraryFilter]=useState<'ready'|'review'|'missing'>('ready');
   const showLibrary=(filter:'ready'|'review'|'missing'='ready')=>{setLibraryFilter(filter);setTab('Clip Library');};
@@ -1155,7 +1156,7 @@ function App() {
             {mainTabs.map(item=><button key={item} title={tabNames[item]} aria-current={activeTab===item?'page':undefined}
               className={activeTab===item?'current':''} onClick={()=>item==='Clip Library'?showLibrary():setTab(item)}>
               {activeTab===item&&<motion.span className="rail-marker" layoutId={reduceMotion?undefined:'active-tab'} transition={{duration:0.18,ease:'easeOut'}}/>}
-              <Icon name={mainIcons[item as keyof typeof mainIcons]} size={19}/><span className="rail-text">{tabNames[item]}</span>{item==='Processing Queue'&&attention>0&&<span className="attention-count" aria-label={attention+(attention===1?' source needs attention':' sources need attention')}>{attention}</span>}
+              <Icon name={mainIcons[item]} size={19}/><span className="rail-text">{tabNames[item]}</span>{item==='Processing Queue'&&attention>0&&<span className="attention-count" aria-label={attention+(attention===1?' source needs attention':' sources need attention')}>{attention}</span>}
             </button>)}
           </nav>
           <button className="rail-folder" title="Clips folder" onClick={()=>void revealInFinder(workspace.storageRoot)}>
@@ -1170,7 +1171,10 @@ function App() {
         <div className="page">
           {tab!=="Dashboard"&&<header className="studio-header">
             <h2>{tab==='Social'?'Social':tabNames[tab]}</h2>
-            {tab==='Settings'&&<button className="secondary-button" onClick={()=>setTab('Models')}><Icon name="models"/>Models<Icon name="arrow" size={16}/></button>}
+            {tab==='Settings'&&<div className="button-row">
+              <button className="secondary-button" onClick={()=>setTab('Models')}><Icon name="models"/>Models<Icon name="arrow" size={16}/></button>
+              <button className="secondary-button" onClick={()=>setTab('Trends')}><Icon name="trends"/>Trends<Icon name="arrow" size={16}/></button>
+            </div>}
             {settingsPage&&<button className="text-button" onClick={()=>setTab('Settings')}>Back to settings</button>}
           </header>}
           {((tab==='Dashboard'||tab==='Settings')&&!setup.ready)&&<ModelSetup setup={setup} retry={connectEngine}/>}
@@ -1291,6 +1295,7 @@ function App() {
           )}
 
           {tab === "Music" && <MusicSettings port={systemStatus?.sidecar_port??8765}/>}
+          {tab === "Upload" && <Upload port={systemStatus?.sidecar_port??8765} onSocial={()=>setTab('Social')} onLibrary={()=>showLibrary()} onCreate={()=>setTab('Dashboard')}/>}
           {tab === "Trends" && <Creative port={systemStatus?.sidecar_port??8765}/>}
           {tab === "Social" && <Social root={workspace.storageRoot} onCreate={()=>setTab('Dashboard')} port={systemStatus?.sidecar_port ?? 8765}/>}
           {tab === "Models" && <>

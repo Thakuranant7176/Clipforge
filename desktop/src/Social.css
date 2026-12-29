@@ -6,6 +6,8 @@
 .studio .network-title strong {font-size:16px}
 .studio :is(.social-hub,.destination-picker) small {display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
 .studio .social-hub :is(h3,p) {margin:0}
+.studio .channel-status {flex-basis:100%;overflow-wrap:anywhere}
+.studio .brand-form select {width:100%;min-width:0}
 .studio .social-hub p,.studio .destination-picker p {font-size:14px}
 .studio .network-icon {width:38px;height:38px;flex-shrink:0;border-radius:11px;display:grid;place-items:center}
 .studio .network-icon.youtube {background:#422633;color:#ff7989}
@@ -84,3 +86,20 @@
 .studio .social-hub .network-title h3 {overflow-wrap:anywhere}
 .studio .destination-picker .network-line label {white-space:nowrap}
 .studio .destination-picker .network-line select {width:auto;max-width:220px}
+.studio .manual-rename { flex-basis:100%;display:grid;gap:12px;padding:18px;background:var(--inset);border:1px solid var(--border);border-radius:12px; }
+.studio .manual-rename input:not([type=checkbox]) { display:block;margin-top:6px;width:min(100%,360px); }
+.studio .manual-rename p { margin:0;font-size:14px; }
+.studio .manual-rename [role=alert] { color:var(--danger); }
+.studio .ig-connection { flex-basis:100%;display:grid;gap:14px;padding:18px 20px;background:var(--inset);border:1px solid var(--border);border-radius:12px;font-size:14px;line-height:1.45; }
+.studio .ig-connection small,.studio .ig-connection span,.studio .ig-dates { color:var(--muted);font-size:13px; }
+.studio .ig-connection .ig-linked { color:var(--link); }
+.studio .ig-dates { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px; }
+.studio .ig-dates strong { display:block;color:var(--ink);font-weight:500; }
+.studio .ig-connection .ig-auto { display:flex;align-items:center;gap:10px;font-weight:600; }
+.studio .ig-connection input[type=checkbox] { min-height:auto;margin:0; }
+.studio .ig-setup { display:grid;gap:10px; }
+.studio .ig-connection [role=alert] { color:var(--danger); }
+.studio .ig-connection p { margin:0; }
+.studio .ig-review { display:grid;grid-template-columns:min(34%,220px) minmax(0,1fr);gap:18px;align-items:start;margin:18px 0; }
+.studio .ig-review p { white-space:pre-wrap;overflow-wrap:anywhere; }
+.studio .ig-review .clip-player { width:100%;aspect-ratio:9/16; }

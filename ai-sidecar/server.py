@@ -187,6 +187,8 @@ def generate_reply(prompt, max_tokens):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     system_api.restore_on_start()
+    import session_cleanup
+    session_cleanup.recover()
     from quality_store import recover_exports
     recover_exports()
     start_qwen()
@@ -210,7 +212,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="ClipForge Local AI Sidecar",
-    version="0.14.0",
+    version="0.15.6",
     lifespan=lifespan
 )
 

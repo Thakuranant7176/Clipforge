@@ -2,6 +2,7 @@ import {OvernightReport} from './Research';
 import {modelName,ModelRolesList, type ModelRoles} from './LocalModels';
 import {DestinationPicker, type Destinations} from './Social';
 import Overnight,{queuedSource,useOvernight} from './Overnight';
+import SessionCleanup from './SessionCleanup';
 import {api,SourceCategories} from './Preferences';
 import {contentNames} from "./QualityControl";
 import {Icon} from "./StudioIcons";
@@ -103,6 +104,8 @@ export default function LiveCapture({ onSocial, port, storageRoot, onChunk, onCr
     if(url.trim())pendingGroup.current=null;
   },[url]);
   const [sessions, setSessions] = useState<Session[]>([]);
+  const [cleanup,setCleanup]=useState<Session>();
+  const [cleanupNotice,setCleanupNotice]=useState('');
   const startedHere=useRef(new Set<string>());
   useEffect(()=>{
     const queued=queue.data?.items.filter(queuedSource)??[];
@@ -336,6 +339,7 @@ export default function LiveCapture({ onSocial, port, storageRoot, onChunk, onCr
           {!!session.ready_files?.length&&<button className="secondary-button" onClick={()=>void invoke('open_in_finder',{path:session.ready_files![session.ready_files!.length-1].path}).catch(e=>setError(String(e)))}>Show latest in Finder</button>}
           {!session.archived&&!session.ready_files?.length&&session.archive&&session.state!=='processing'&&<button className="secondary-button" onClick={()=>void invoke('open_in_finder',{path:session.archive!.folder}).catch(e=>setError(String(e)))}>Open folder</button>}
           {activeStates.includes(session.state)?<button className="text-button" onClick={()=>void stop(session.id)}>Stop clipping</button>:!session.rendering&&!managed(session)&&<button className="text-button" onClick={()=>void dismissSession(session.id)}>Dismiss</button>}
+          {!activeStates.includes(session.state)&&!session.rendering&&!managed(session)&&<button className="text-button cleanup-action" onClick={()=>setCleanup(session)}>Delete session</button>}
           {session.connection?.status!=='Recovery failed'&&(session.state==='error'||(session.state==='stopped'&&['local','video'].includes(session.source_kind||'')))&&!managed(session)&&<button className="secondary-button" disabled={retrying===session.id} onClick={()=>void retryCaptions(session.id)}>{retrying===session.id?'Resuming…':session.state==='stopped'?'Resume':'Retry'}</button>}
           {!managed(session)&&session.connection?.status==='Recovery failed'&&<button onClick={()=>void fetch(base+`/${session.id}/reconnect`,{method:'POST'}).then(async r=>{if(!r.ok)throw Error(JSON.stringify(await r.json()));}).catch(e=>setError(String(e)))}>Reconnect</button>}
         </div>
@@ -465,7 +469,16 @@ export default function LiveCapture({ onSocial, port, storageRoot, onChunk, onCr
       </div>
     </section>
     {activity&&<OvernightReport port={port}/>}
-    <Overnight queue={queue} activity={activity} busy={busy} onOpen={onQueue} session={renderQueued}/>
+    {cleanupNotice&&<p className="notice-banner" role="status">{cleanupNotice} <button className="text-button" onClick={()=>setCleanupNotice('')}>Dismiss</button></p>}
+    <Overnight queue={queue} activity={activity} busy={busy} onOpen={onQueue} session={renderQueued}
+      onDelete={id=>setCleanup(sessions.find(s=>s.id===id))}/>
+    {cleanup&&<SessionCleanup url={base+'/'+cleanup.id+'/cleanup'} title={sourceTitle(cleanup)}
+      onClose={()=>setCleanup(undefined)} onDone={message=>{
+        setSessions(current=>current.filter(s=>s.id!==cleanup.id));
+        queue.forget(cleanup.id);
+        setCleanupNotice(message);
+        setCleanup(undefined);
+      }}/>}
     {serviceError&&serviceError!=='Starting'&&<p className="notice-banner" role="status">Connecting to ClipForge… If this continues, open Settings → Advanced Settings → System & storage.</p>}
     {error&&<p className="notice-banner" role="alert">{error}</p>}
     {((activity&&!tracked.length)||visibleSessions.length>0)&&<section className="session-section">

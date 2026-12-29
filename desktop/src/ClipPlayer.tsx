@@ -3,7 +3,7 @@ import {invoke} from '@tauri-apps/api/core';
 import {Icon} from './StudioIcons';
 
 const posters=new Map<string,Promise<string>>();
-function getPoster(path:string){
+export function getPoster(path:string){
   const cached=posters.get(path);
   if(cached)return cached;
   const frame=invoke<string>('extract_frame',{videoPath:path,timestamp:1.5});

@@ -327,3 +327,13 @@ The owner requested immediate installation. Stopped the deferred updater, paused
 ## 2026-12-27 • 0.14.0
 
 All 360 isolated Python tests passed. Verified the native desktop tabs, playback byte ranges, a controlled short export, all four public metadata feeds and recommendations on 35 saved records. See [the verification record and outstanding listening checks](44_MUSIC_TRENDS.md). Keyword search used a fixture because no research key was available.
+
+## 2026-12-29 • 0.15.5
+
+Ran 25 targeted tests covering session cleanup, replay end timing, cache validation and overnight access against main and the packaged sidecar. Both passed after adjusting the test fixture to support an existing account approval table. The desktop TypeScript and Vite build, private Tauri packaging and signature verification passed. The installed service reported 0.15.5. A database comparison immediately after restart found identical ratings, account, delivery, export, approval, group, candidate, settings and preference records. See [the checklist](53_SESSION_CLEANUP.md) for the actual file recovery, disposable Trash test and remaining checks.
+
+## 2026-12-29 • 0.15.6
+
+86 focused tests passed on main and in the packaged engine. Component checks passed in both desktop builds. Verified queue ownership and ordering, byte accounting with a local HTTP receiver, stalls and interrupted transfers. Verified the private Mac signature and an idle swap with disposable apps. [Upload progress verification](54_UPLOAD_PROGRESS.md) lists pending native checks.
+
+The combined pre-release run passed all 117 tests on main, including recording recovery, download interruption, session cleanup and upload progress. Verified the installed 0.15.6 signature and service, compared the paused database with the backup, then resumed both source queue entries in order. The recording continued past the saved position. A read-only cleanup preview flagged ungraded clips and protected both selected exports.
